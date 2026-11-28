@@ -1,0 +1,26 @@
+{
+  "name": "cleansarajevo-server",
+  "version": "1.0.0",
+  "description": "Community-driven environmental reporting and cleanup platform — CS412 Fall 2026",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ImrannAli/CleanSarajevo.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ImrannAli/CleanSarajevo/issues"
+  },
+  "homepage": "https://github.com/ImrannAli/CleanSarajevo#readme",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
