@@ -1,11 +1,11 @@
 
-const { Database } = require("node:sqlite");
+const { DatabaseSync } = require("node:sqlite");
 const path = require("path");
 const fs = require("fs");
 
 const dbPath = path.join(__dirname, "cleansarajevo.db");
 
-const db = new Database(dbPath);
+const db = new DatabaseSync(dbPath);
 
 db.exec("PRAGMA foreign_keys = ON");
 
