@@ -1,13 +1,12 @@
-
 import { useState, useEffect } from "react";
+import { BrowserRouter, Routes, Route, Link } from "react-router";
+import Reports from "./pages/Reports.jsx";
 import "./App.css";
 
-function App() {
-
+function TemporaryHome() {
     const [status, setStatus] = useState("Connecting...");
 
     useEffect(() => {
-
         fetch("/api/health")
             .then((response) => {
                 if (!response.ok) {
@@ -22,7 +21,6 @@ function App() {
             .catch(() => {
                 setStatus("Connection failed");
             });
-
     }, []);
 
     return (
@@ -31,6 +29,23 @@ function App() {
             <p>Report. Unite. Restore.</p>
             <p>Backend status: {status}</p>
         </main>
+    );
+}
+
+function App() {
+    return (
+        <BrowserRouter>
+            <nav>
+                <Link to="/">Home</Link>
+                {" | "}
+                <Link to="/reports">Reports</Link>
+            </nav>
+
+            <Routes>
+                <Route path="/" element={<TemporaryHome />} />
+                <Route path="/reports" element={<Reports />} />
+            </Routes>
+        </BrowserRouter>
     );
 }
 
