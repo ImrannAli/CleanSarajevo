@@ -1,4 +1,5 @@
 import ReportCard from "../components/ReportCard.jsx";
+import { useState } from "react";
 
 const reports = [
     {
@@ -36,12 +37,48 @@ const reports = [
 ];
 
 function Reports() {
+    const [search, setSearch] = useState("");
+    const [category, setCategory] = useState("All");
+    const filteredReports = reports.filter(report => {
+        const matchesSearch =
+            report.title.toLowerCase().includes(search.toLowerCase()) ||
+            report.location.toLowerCase().includes(search.toLowerCase());
+
+        const matchesCategory =
+            category === "All" || report.category === category;
+
+        return matchesSearch && matchesCategory;
+    });
     return (
         <main>
             <h1>Environmental Reports</h1>
             <p>Explore environmental issues around Sarajevo.</p>
 
-            {reports.map(report => (
+            <input
+                type="text"
+                placeholder="Search by title or location..."
+                value={search}
+                onChange={event => setSearch(event.target.value)}
+                aria-label="Search reports"
+            />
+
+            <select
+                value={category}
+                onChange={event => setCategory(event.target.value)}
+                aria-label="Filter reports by category"
+                >
+                <option value="All">All categories</option>
+                <option value="Waste">Waste</option>
+                <option value="Pollution">Pollution</option>
+                <option value="Public Spaces">Public Spaces</option>
+            </select>
+
+            <p>Showing {filteredReports.length} reports</p>
+            {filteredReports.length === 0 && (
+                <p>No matching reports found.</p>
+            )}
+
+            {filteredReports.map(report => (
                 <ReportCard
                     key={report.id}
                     title={report.title}
