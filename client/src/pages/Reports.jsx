@@ -1,5 +1,6 @@
 import ReportCard from "../components/ReportCard.jsx";
 import { useState } from "react";
+import "../styles/Reports.css";
 
 const reports = [
     {
@@ -50,10 +51,10 @@ function Reports() {
         return matchesSearch && matchesCategory;
     });
     return (
-        <main>
+        <main className="reports-page">
             <h1>Environmental Reports</h1>
             <p>Explore environmental issues around Sarajevo.</p>
-
+            <div className="report-controls">
             <input
                 type="text"
                 placeholder="Search by title or location..."
@@ -72,12 +73,14 @@ function Reports() {
                 <option value="Pollution">Pollution</option>
                 <option value="Public Spaces">Public Spaces</option>
             </select>
+            </div>
 
             <p>Showing {filteredReports.length} reports</p>
             {filteredReports.length === 0 && (
                 <p>No matching reports found.</p>
             )}
 
+            <div className="reports-grid">
             {filteredReports.map(report => (
                 <ReportCard
                     key={report.id}
@@ -88,6 +91,7 @@ function Reports() {
                     status={report.status}
                 />
             ))}
+            </div>
         </main>
     );
 }
