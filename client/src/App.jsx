@@ -1,9 +1,15 @@
+
 import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Link } from "react-router";
+
+import Navbar from "./components/navbar";
+import Footer from "./components/footer";
+import Home from "./pages/home";
 import Reports from "./pages/Reports.jsx";
+
 import "./App.css";
 
-function TemporaryHome() {
+function App() {
     const [status, setStatus] = useState("Connecting...");
 
     useEffect(() => {
@@ -24,17 +30,9 @@ function TemporaryHome() {
     }, []);
 
     return (
-        <main>
-            <h1>CleanSarajevo</h1>
-            <p>Report. Unite. Restore.</p>
-            <p>Backend status: {status}</p>
-        </main>
-    );
-}
-
-function App() {
-    return (
         <BrowserRouter>
+            <Navbar />
+
             <nav>
                 <Link to="/">Home</Link>
                 {" | "}
@@ -42,9 +40,15 @@ function App() {
             </nav>
 
             <Routes>
-                <Route path="/" element={<TemporaryHome />} />
+                <Route path="/" element={<Home />} />
                 <Route path="/reports" element={<Reports />} />
             </Routes>
+
+            <div className="backend-status">
+                Backend status: {status}
+            </div>
+
+            <Footer />
         </BrowserRouter>
     );
 }
