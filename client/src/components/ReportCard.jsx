@@ -1,13 +1,21 @@
-function ReportCard(props) {
+function ReportCard({ title, location, description, category, status, children }) {
+    const statusClass = status.toLowerCase().replace(/[\s_]+/g, "-");
+
     return (
         <article className="report-card">
-            <h2>{props.title}</h2>
-            <p>Location: {props.location}</p>
-            <p>{props.description}</p>
-            <p>Category: {props.category}</p>
-            <p>Status: {props.status}</p>
+            <span className="report-category">{category}</span>
 
-            {props.children}
+            <h2>{title}</h2>
+
+            <p className="report-location">📍 {location}</p>
+
+            <p>{description}</p>
+
+            <span className={`report-status status-${statusClass}`}>
+                {status.replace(/_/g, " ")}
+            </span>
+
+            {children}
         </article>
     );
 }

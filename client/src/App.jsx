@@ -1,12 +1,15 @@
-
 import { useState, useEffect } from "react";
-import { BrowserRouter, Routes, Route, Link } from "react-router";
+import { BrowserRouter, Routes, Route } from "react-router";
 
 import Navbar from "./components/navbar";
 import Footer from "./components/footer";
 import Home from "./pages/home";
 import Reports from "./pages/Reports.jsx";
-import AuthForm from "./pages/AuthForm.jsx";
+import Login from "./pages/Login.jsx";
+import Register from "./pages/Register.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
+import Events from "./pages/Events.jsx";
+
 import { getCurrentUser, logout } from "./services/auth.js";
 
 import "./App.css";
@@ -20,14 +23,14 @@ function App() {
 
     useEffect(() => {
         fetch("/api/health")
-            .then((response) => {
+            .then(response => {
                 if (!response.ok) {
                     throw new Error("Request failed");
                 }
 
                 return response.json();
             })
-            .then((data) => {
+            .then(data => {
                 setStatus(data.status);
             })
             .catch(() => {
@@ -36,22 +39,22 @@ function App() {
     }, []);
 
     useEffect(() => {
-    let ignore = false;
+        let ignore = false;
 
-    getCurrentUser()
-        .then(data => {
-            if (!ignore) setUser(data);
-        })
-        .catch(error => {
-            if (!ignore) setAuthError(error.message);
-        })
-        .finally(() => {
-            if (!ignore) setAuthLoading(false);
-        });
+        getCurrentUser()
+            .then(data => {
+                if (!ignore) setUser(data);
+            })
+            .catch(error => {
+                if (!ignore) setAuthError(error.message);
+            })
+            .finally(() => {
+                if (!ignore) setAuthLoading(false);
+            });
 
-    return () => {
-        ignore = true;
-    };
+        return () => {
+            ignore = true;
+        };
     }, []);
 
     async function handleLogout() {
@@ -70,51 +73,31 @@ function App() {
 
     return (
         <BrowserRouter>
-            <Navbar />
-
-            <nav>
-                <Link to="/">Home</Link>
-                {" | "}
-                <Link to="/reports">Reports</Link>
-
-                {!authLoading && (
-                    user ? (
-                        <>
-                            {" | "}
-                            <span>Welcome, {user.name}</span>
-                            {" | "}
-                            <button onClick={handleLogout} disabled={loggingOut}>
-                                {loggingOut ? "Logging out..." : "Logout"}
-                            </button>
-                        </>
-                    ) : (
-                        <>
-                            {" | "}
-                            <Link to="/login">Login</Link>
-                            {" | "}
-                            <Link to="/register">Register</Link>
-                        </>
-                    )
-                )}
-            </nav>
+            <Navbar
+                user={user}
+                authLoading={authLoading}
+                loggingOut={loggingOut}
+                onLogout={handleLogout}
+            />
 
             {authError && <p role="alert">{authError}</p>}
 
             <Routes>
                 <Route path="/" element={<Home />} />
+
                 <Route
                     path="/reports"
                     element={<Reports key={user?.id ?? "guest"} user={user} />}
                 />
-                <Route
-                    path="/login"
-                    element={<AuthForm key="login" mode="login" onLogin={setUser} />}
-                />
 
                 <Route
-                    path="/register"
-                    element={<AuthForm key="register" mode="register" />}
+                    path="/login"
+                    element={<Login onLogin={setUser} />}
                 />
+
+                <Route path="/register" element={<Register />} />
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/events" element={<Events />} />
             </Routes>
 
             <div className="backend-status">

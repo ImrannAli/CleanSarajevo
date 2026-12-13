@@ -103,8 +103,14 @@ function Reports({ user }) {
 
     return (
         <main className="reports-page">
-            <h1>Environmental Reports</h1>
-            <p>Explore environmental issues around Sarajevo.</p>
+            <div className="reports-header">
+                <span className="section-label">COMMUNITY REPORTS</span>
+                <h1>Environmental Reports</h1>
+                <p>
+                    Explore environmental issues around Sarajevo and
+                    follow the progress of reports submitted by the community.
+                </p>
+            </div>
 
             {user && (
                 <button
@@ -154,11 +160,15 @@ function Reports({ user }) {
             {error && <p role="alert">{error}</p>}
 
             {!loading && !error && (
-                <p>Showing {reports.length} reports</p>
+                <p className="reports-count">
+                    Showing {reports.length} reports
+                </p>
             )}
 
             {!loading && !error && reports.length === 0 && (
-                <p>No matching reports found.</p>
+                <p className="no-reports">
+                    No matching reports found. Try another search or category.
+                </p>
             )}
 
             <div className="reports-grid">
