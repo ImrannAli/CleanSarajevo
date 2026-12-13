@@ -1,11 +1,15 @@
 
 import { useState, useEffect } from "react";
-import { BrowserRouter, Routes, Route, Link } from "react-router";
+import { BrowserRouter, Routes, Route, } from "react-router";
 
 import Navbar from "./components/navbar";
 import Footer from "./components/footer";
 import Home from "./pages/home";
 import Reports from "./pages/Reports.jsx";
+import Login from "./pages/Login.jsx";
+import Register from "./pages/Register.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
+import Events from "./pages/Events.jsx";
 
 import "./App.css";
 
@@ -33,15 +37,13 @@ function App() {
         <BrowserRouter>
             <Navbar />
 
-            <nav>
-                <Link to="/">Home</Link>
-                {" | "}
-                <Link to="/reports">Reports</Link>
-            </nav>
-
             <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/reports" element={<Reports />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/events" element={<Events />} />
             </Routes>
 
             <div className="backend-status">

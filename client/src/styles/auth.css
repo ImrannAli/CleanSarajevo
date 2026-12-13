@@ -1,0 +1,121 @@
+
+.auth-page {
+    min-height: 75vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 20px;
+    background-color: var(--light-background);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 480px;
+    padding: 45px;
+    background-color: var(--white);
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(24, 92, 51, 0.09);
+}
+
+.auth-card h1 {
+    margin: 12px 0;
+    color: var(--primary-dark);
+    font-size: 2rem;
+    line-height: 1.25;
+}
+
+.auth-description {
+    margin-bottom: 30px;
+    color: var(--muted-color);
+    font-size: 0.95rem;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    color: var(--text-color);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #dce5dd;
+    border-radius: 8px;
+    background-color: #fff;
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(35, 122, 69, 0.12);
+}
+
+.form-group input::placeholder {
+    color: #9aa69d;
+}
+
+.auth-button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 5px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--primary-color);
+    color: var(--white);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.auth-button:hover {
+    background-color: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+.auth-switch {
+    margin-top: 25px;
+    text-align: center;
+    color: var(--muted-color);
+    font-size: 0.9rem;
+}
+
+.auth-switch a {
+    color: var(--primary-color);
+    font-weight: 700;
+}
+
+.auth-switch a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+    .auth-page {
+        padding: 35px 15px;
+    }
+
+    .auth-card {
+        padding: 30px 22px;
+    }
+
+    .auth-card h1 {
+        font-size: 1.65rem;
+    }
+}
