@@ -1,55 +1,55 @@
 import ReportCard from "../components/ReportCard.jsx";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "../styles/Reports.css";
 
-const reports = [
-    {
-        id: 1,
-        title: "Illegal waste dumping",
-        location: "Ilidza",
-        description: "Garbage dumped near the river.",
-        category: "Waste",
-        status: "Pending"
-    },
-    {
-        id: 2,
-        title: "River pollution",
-        location: "Grbavica",
-        description: "Plastic waste found in the river.",
-        category: "Pollution",
-        status: "Resolved"
-    },
-    {
-        id: 3,
-        title: "Overflowing garbage bins",
-        location: "Dobrinja",
-        description: "Garbage bins have not been emptied.",
-        category: "Waste",
-        status: "Pending"
-    },
-    {
-        id: 4,
-        title: "Damaged public park",
-        location: "Centar",
-        description: "Damaged benches and neglected green areas.",
-        category: "Public Spaces",
-        status: "In Progress"
-    }
-];
-
 function Reports() {
+    const [reports, setReports] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
     const [search, setSearch] = useState("");
     const [category, setCategory] = useState("All");
-    const filteredReports = reports.filter(report => {
-        const matchesSearch =
-            report.title.toLowerCase().includes(search.toLowerCase()) ||
-            report.location.toLowerCase().includes(search.toLowerCase());
+    useEffect(() => {
+        const controller = new AbortController();
+        const params = new URLSearchParams();
 
-        const matchesCategory =
-            category === "All" || report.category === category;
+        if (search.trim()) {
+            params.set("search", search.trim());
+        }
 
-        return matchesSearch && matchesCategory;
-    });
+        if (category !== "All") {
+            params.set("category", category);
+        }
+
+        setLoading(true);
+        setError("");
+
+        fetch(`/api/reports?${params.toString()}`, {
+            signal: controller.signal
+        })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Failed to retrieve reports");
+                }
+
+                return response.json();
+            })
+            .then(data => {
+                setReports(data);
+            })
+            .catch(error => {
+                if (!controller.signal.aborted) {
+                    setError(error.message);
+                }
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) {
+                    setLoading(false);
+                }
+            });
+
+            return () => controller.abort();
+    }, [search, category]);
+
     return (
         <main className="reports-page">
             <h1>Environmental Reports</h1>
@@ -57,7 +57,7 @@ function Reports() {
             <div className="report-controls">
             <input
                 type="text"
-                placeholder="Search by title or location..."
+                placeholder="Search by title or description..."
                 value={search}
                 onChange={event => setSearch(event.target.value)}
                 aria-label="Search reports"
@@ -69,19 +69,25 @@ function Reports() {
                 aria-label="Filter reports by category"
                 >
                 <option value="All">All categories</option>
-                <option value="Waste">Waste</option>
-                <option value="Pollution">Pollution</option>
-                <option value="Public Spaces">Public Spaces</option>
+                <option value="Litter">Litter</option>
+                <option value="Illegal dumping">Illegal dumping</option>
             </select>
             </div>
 
-            <p>Showing {filteredReports.length} reports</p>
-            {filteredReports.length === 0 && (
+            {loading && <p>Loading reports...</p>}
+
+            {error && <p>{error}</p>}
+
+            {!loading && !error && (
+                <p>Showing {reports.length} reports</p>
+            )}
+
+            {!loading && !error && reports.length === 0 && (
                 <p>No matching reports found.</p>
             )}
 
             <div className="reports-grid">
-            {filteredReports.map(report => (
+            {!loading && !error && reports.map(report => (
                 <ReportCard
                     key={report.id}
                     title={report.title}
