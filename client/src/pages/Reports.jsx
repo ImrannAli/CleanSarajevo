@@ -1,3 +1,4 @@
+
 import ReportCard from "../components/ReportCard.jsx";
 import { useState } from "react";
 import "../styles/Reports.css";
@@ -40,6 +41,7 @@ const reports = [
 function Reports() {
     const [search, setSearch] = useState("");
     const [category, setCategory] = useState("All");
+
     const filteredReports = reports.filter(report => {
         const matchesSearch =
             report.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -50,48 +52,61 @@ function Reports() {
 
         return matchesSearch && matchesCategory;
     });
+
     return (
         <main className="reports-page">
-            <h1>Environmental Reports</h1>
-            <p>Explore environmental issues around Sarajevo.</p>
+            <div className="reports-header">
+                <span className="section-label">COMMUNITY REPORTS</span>
+                <h1>Environmental Reports</h1>
+                <p>
+                    Explore environmental issues around Sarajevo and
+                    follow the progress of reports submitted by the community.
+                </p>
+            </div>
+
             <div className="report-controls">
-            <input
-                type="text"
-                placeholder="Search by title or location..."
-                value={search}
-                onChange={event => setSearch(event.target.value)}
-                aria-label="Search reports"
-            />
-
-            <select
-                value={category}
-                onChange={event => setCategory(event.target.value)}
-                aria-label="Filter reports by category"
-                >
-                <option value="All">All categories</option>
-                <option value="Waste">Waste</option>
-                <option value="Pollution">Pollution</option>
-                <option value="Public Spaces">Public Spaces</option>
-            </select>
-            </div>
-
-            <p>Showing {filteredReports.length} reports</p>
-            {filteredReports.length === 0 && (
-                <p>No matching reports found.</p>
-            )}
-
-            <div className="reports-grid">
-            {filteredReports.map(report => (
-                <ReportCard
-                    key={report.id}
-                    title={report.title}
-                    location={report.location}
-                    description={report.description}
-                    category={report.category}
-                    status={report.status}
+                <input
+                    type="text"
+                    placeholder="Search by title or location..."
+                    value={search}
+                    onChange={event => setSearch(event.target.value)}
+                    aria-label="Search reports"
                 />
-            ))}
+
+                <select
+                    value={category}
+                    onChange={event => setCategory(event.target.value)}
+                    aria-label="Filter reports by category"
+                >
+                    <option value="All">All categories</option>
+                    <option value="Waste">Waste</option>
+                    <option value="Pollution">Pollution</option>
+                    <option value="Public Spaces">Public Spaces</option>
+                </select>
             </div>
+
+            <p className="reports-count">
+                Showing {filteredReports.length} of {reports.length} reports
+            </p>
+
+            {filteredReports.length === 0 ? (
+                <p className="no-reports">
+                    No matching reports found. Try another search or category.
+                </p>
+            ) : (
+                <div className="reports-grid">
+                    {filteredReports.map(report => (
+                        <ReportCard
+                            key={report.id}
+                            title={report.title}
+                            location={report.location}
+                            description={report.description}
+                            category={report.category}
+                            status={report.status}
+                        />
+                    ))}
+                </div>
+            )}
         </main>
     );
 }
