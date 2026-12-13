@@ -112,7 +112,18 @@ function updateReport(req, res) {
                 message: "Invalid report information"
             });
         }
+const linkedEvent = db.prepare(`
+    SELECT id
+    FROM events
+    WHERE report_id = ?
+    LIMIT 1
+`).get(id);
 
+if (linkedEvent) {
+    return res.status(409).json({
+        message: "Cannot delete a report with an associated cleanup event"
+    });
+}
         db.prepare(`
             UPDATE reports
             SET title = ?,

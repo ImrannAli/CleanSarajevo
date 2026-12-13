@@ -5,6 +5,8 @@ const session = require("express-session");
 const db = require("./database/db");
 const reportRoutes = require("./routes/reportRoutes");
 const authRoutes = require("./routes/authRoutes");
+const eventRoutes = require("./routes/eventRoutes");
+const dashboardRoutes = require("./routes/dashboardRoutes");
 
 const app = express();
 const PORT = 3000;
@@ -51,6 +53,8 @@ app.use((req, res, next) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/reports", reportRoutes);
+app.use("/api/events", eventRoutes);
+app.use("/api", dashboardRoutes);
 
 app.get("/api/health", (req, res) => {
     try {
