@@ -102,8 +102,10 @@ function App() {
 
             <Routes>
                 <Route path="/" element={<Home />} />
-                <Route path="/reports" element={<Reports user={user} />} />
-
+                <Route
+                    path="/reports"
+                    element={<Reports key={user?.id ?? "guest"} user={user} />}
+                />
                 <Route
                     path="/login"
                     element={<AuthForm key="login" mode="login" onLogin={setUser} />}

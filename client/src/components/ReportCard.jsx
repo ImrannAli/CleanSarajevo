@@ -6,6 +6,8 @@ function ReportCard(props) {
             <p>{props.description}</p>
             <p>Category: {props.category}</p>
             <p>Status: {props.status}</p>
+
+            {props.children}
         </article>
     );
 }
