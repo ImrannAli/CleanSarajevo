@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { BrowserRouter, Routes, Route } from "react-router";
+import { useState, useEffect, useLayoutEffect } from "react";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router";
 
 import Navbar from "./components/navbar";
 import Footer from "./components/footer";
@@ -13,6 +13,25 @@ import Events from "./pages/Events.jsx";
 import { getCurrentUser, logout } from "./services/auth.js";
 
 import "./App.css";
+
+function ScrollToTop({ userId }) {
+    const { pathname, key, hash } = useLocation();
+
+    const dashboardUserId =
+        pathname === "/dashboard" ? userId : null;
+
+    useLayoutEffect(() => {
+        if (pathname !== "/" || !hash) {
+            window.scrollTo({
+                top: 0,
+                left: 0,
+                behavior: pathname === "/" ? "smooth" : "instant"
+            });
+        }
+    }, [pathname, key, hash, dashboardUserId]);
+
+    return null;
+}
 
 function App() {
     const [status, setStatus] = useState("Connecting...");
@@ -73,6 +92,8 @@ function App() {
 
     return (
         <BrowserRouter>
+            <ScrollToTop userId={user?.id} />
+
             <Navbar
                 user={user}
                 authLoading={authLoading}
@@ -96,8 +117,20 @@ function App() {
                 />
 
                 <Route path="/register" element={<Register />} />
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/events" element={<Events />} />
+                <Route
+                    path="/dashboard"
+                    element={
+                        <Dashboard
+                            key={user?.id ?? "guest"}
+                            user={user}
+                            authLoading={authLoading}
+                        />
+                    }
+                />
+                <Route
+                    path="/events"
+                    element={<Events key={user?.id ?? "guest"} user={user} />}
+                />
             </Routes>
 
             <div className="backend-status">

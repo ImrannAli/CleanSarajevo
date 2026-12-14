@@ -1,4 +1,4 @@
-
+import CommunityStats from "../components/CommunityStats.jsx";
 import { Link } from "react-router";
 
 function Home() {
@@ -100,6 +100,7 @@ function Home() {
                 </div>
             </section>
 
+            <CommunityStats />
             <section className="initiatives section" id="initiatives">
                 <div className="section-heading">
                     <span className="section-label">WHAT WE DO</span>

@@ -1,101 +1,259 @@
-
+import { useState, useEffect } from "react";
 import { Link } from "react-router";
+import EventForm from "../components/EventForm.jsx";
+import { apiRequest } from "../services/api.js";
+import {
+    getEvents,
+    joinEvent,
+    leaveEvent,
+    completeEvent
+} from "../services/events.js";
+
+import "../styles/Reports.css";
 import "../styles/Events.css";
 
-const events = [
-    {
-        day: "17",
-        month: "JAN",
-        year: "2027",
-        title: "Community Park Cleanup",
-        location: "Vilsonovo šetalište, Sarajevo",
-        category: "Community Cleanup",
-        description:
-            "Join local volunteers to collect litter and help keep one of Sarajevo's favourite walking areas clean.",
-    },
-    {
-        day: "24",
-        month: "JAN",
-        year: "2027",
-        title: "Green Neighbourhood Initiative",
-        location: "Dobrinja, Sarajevo",
-        category: "Neighbourhood Project",
-        description:
-            "Help improve the neighbourhood by collecting waste and encouraging responsible waste disposal.",
-    },
-    {
-        day: "07",
-        month: "FEB",
-        year: "2027",
-        title: "River Protection Day",
-        location: "Miljacka River, Sarajevo",
-        category: "Environmental Action",
-        description:
-            "Take part in a community effort to remove litter from areas around the river and raise awareness about water pollution.",
-    },
-];
+function Events({ user }) {
+    const [events, setEvents] = useState([]);
+    const [reports, setReports] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [actionError, setActionError] = useState("");
+    const [showForm, setShowForm] = useState(false);
+    const [refreshKey, setRefreshKey] = useState(0);
+    const [busyId, setBusyId] = useState(null);
 
-function Events() {
+    useEffect(() => {
+        let ignore = false;
+
+        setLoading(true);
+        setError("");
+
+        Promise.all([
+            getEvents(),
+            apiRequest("/api/reports")
+        ])
+            .then(([eventsData, reportsData]) => {
+                if (!ignore) {
+                    setEvents(eventsData);
+                    setReports(reportsData);
+                }
+            })
+            .catch(error => {
+                if (!ignore) {
+                    setError(error.message);
+                }
+            })
+            .finally(() => {
+                if (!ignore) {
+                    setLoading(false);
+                }
+            });
+
+        return () => {
+            ignore = true;
+        };
+    }, [refreshKey]);
+
+    function handleSaved() {
+        setShowForm(false);
+        setLoading(true);
+        setRefreshKey(previous => previous + 1);
+    }
+
+    async function handleAction(id, action) {
+        setActionError("");
+        setBusyId(id);
+
+        try {
+            await action(id);
+            setLoading(true);
+            setRefreshKey(previous => previous + 1);
+        } catch (error) {
+            setActionError(error.message);
+        } finally {
+            setBusyId(null);
+        }
+    }
+
     return (
         <main className="events-page">
             <section className="events-header">
                 <span className="section-label">GET INVOLVED</span>
                 <h1>Community Events</h1>
+
                 <p>
                     Take part in local activities, meet other volunteers
                     and help make Sarajevo a cleaner, greener city.
                 </p>
-                <Link to="/register" className="events-header-button">
-                    Become a Volunteer →
-                </Link>
+
+                {user ? (
+                    <button
+                        className="events-header-button"
+                        onClick={() => {
+                            setActionError("");
+                            setShowForm(true);
+                        }}
+                        disabled={showForm || loading || busyId !== null || !!error}
+                    >
+                        Organize an Event
+                    </button>
+                ) : (
+                    <Link
+                        to="/register"
+                        className="events-header-button"
+                    >
+                        Become a Volunteer →
+                    </Link>
+                )}
             </section>
+
+            {user && showForm && (
+                <EventForm
+                    reports={reports}
+                    onSaved={handleSaved}
+                    onCancel={() => setShowForm(false)}
+                />
+            )}
 
             <section className="events-list-section">
                 <div className="events-section-heading">
                     <div>
-                        <span className="section-label">UPCOMING ACTIVITIES</span>
-                        <h2>Upcoming Events</h2>
+                        <span className="section-label">
+                            COMMUNITY ACTIVITIES
+                        </span>
+                        <h2>Cleanup Events</h2>
                     </div>
+
                     <span className="events-count">
                         {events.length} Events
                     </span>
                 </div>
 
-                <div className="events-grid">
-                    {events.map((event) => (
-                        <article className="event-card" key={event.title}>
-                            <div className="event-date">
-                                <span>{event.day}</span>
-                                <strong>{event.month}</strong>
-                                <small>{event.year}</small>
-                            </div>
+                {loading && <p>Loading events...</p>}
+                {error && <p role="alert">{error}</p>}
+                {actionError && <p role="alert">{actionError}</p>}
 
-                            <div className="event-details">
-                                <span className="event-category">
-                                    {event.category}
-                                </span>
-                                <h3>{event.title}</h3>
-                                <p className="event-location">
-                                    📍 {event.location}
-                                </p>
-                                <p className="event-description">
-                                    {event.description}
-                                </p>
-                                <Link
-                                    to="/register"
-                                    className="event-register-link"
-                                >
-                                    Join this event →
-                                </Link>
-                            </div>
-                        </article>
-                    ))}
+                {!loading && !error && events.length === 0 && (
+                    <p>No cleanup events have been organized yet.</p>
+                )}
+
+                <div className="events-grid">
+                    {!loading && !error && events.map(event => {
+                        const date = new Date(event.event_date);
+
+                        const isOrganizer =
+                            user?.id === event.organizer_id;
+
+                        const hasStarted =
+                            date.getTime() <= Date.now();
+
+                        const associatedReport = reports.find(
+                            report => report.id === event.report_id
+                        );
+
+                        const isResolved =
+                            associatedReport?.status === "resolved";
+
+                        return (
+                            <article className="event-card" key={event.id}>
+                                <div className="event-date">
+                                    <span>{date.getDate()}</span>
+                                    <strong>
+                                        {date.toLocaleString("en", {
+                                            month: "short"
+                                        }).toUpperCase()}
+                                    </strong>
+                                    <small>{date.getFullYear()}</small>
+                                </div>
+
+                                <div className="event-details">
+                                    <span className="event-category">
+                                        Community Cleanup
+                                    </span>
+
+                                    <h3>{event.title}</h3>
+
+                                    <p className="event-location">
+                                        📍 {event.location}
+                                    </p>
+
+                                    <p className="event-description">
+                                        {event.description}
+                                    </p>
+
+                                    <p>
+                                        Time: {date.toLocaleTimeString("en-GB", {
+                                            hour: "2-digit",
+                                            minute: "2-digit"
+                                        })}
+                                    </p>
+
+                                    <p>Organizer: {event.organizer_name}</p>
+                                    <p>Report: {event.report_title}</p>
+                                    <p>Participants: {event.participant_count}</p>
+
+                                    {isResolved && <p>Report resolved</p>}
+
+                                    {isOrganizer && <p>You organize this event.</p>}
+
+                                    {user && Boolean(event.is_joined) && !isOrganizer && (
+                                        <p>You have joined this event.</p>
+                                    )}
+
+                                    {!hasStarted && !isOrganizer && (
+                                        user ? (
+                                            <button
+                                                className="event-register-link"
+                                                disabled={busyId !== null || showForm}
+                                                onClick={() => handleAction(
+                                                    event.id,
+                                                    event.is_joined
+                                                        ? leaveEvent
+                                                        : joinEvent
+                                                )}
+                                            >
+                                                {busyId === event.id
+                                                    ? "Please wait..."
+                                                    : event.is_joined
+                                                        ? "Leave Event"
+                                                        : "Join Event"}
+                                            </button>
+                                        ) : (
+                                            <Link
+                                                to="/login"
+                                                className="event-register-link"
+                                            >
+                                                Login to Join →
+                                            </Link>
+                                        )
+                                    )}
+
+                                    {hasStarted && <p>Event has started or passed.</p>}
+
+                                    {isOrganizer && hasStarted && !isResolved && (
+                                        <button
+                                            className="event-register-link"
+                                            disabled={busyId !== null || showForm}
+                                            onClick={() => {
+                                                if (window.confirm(
+                                                    "Complete this event and mark the report as resolved?"
+                                                )) {
+                                                    handleAction(
+                                                        event.id,
+                                                        completeEvent
+                                                    );
+                                                }
+                                            }}
+                                        >
+                                            Complete Event
+                                        </button>
+                                    )}
+                                </div>
+                            </article>
+                        );
+                    })}
                 </div>
             </section>
-
-            <p className="events-demo-note">
-                Event dates and details are sample content for demonstration.
-            </p>
         </main>
     );
 }
