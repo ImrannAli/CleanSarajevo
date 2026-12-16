@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useEffect } from "react";
 
-function Navbar() {
+function Navbar({ user, authLoading, loggingOut, onLogout }) {
     const [menuOpen, setMenuOpen] = useState(false);
     const location = useLocation();
 
@@ -44,10 +44,37 @@ function Navbar() {
                 <Link to="/reports" onClick={closeMenu}>Reports</Link>
                 <Link to="/dashboard" onClick={closeMenu}>Dashboard</Link>
                 <Link to="/events" onClick={closeMenu}>Events</Link>
-                <Link to="/login" onClick={closeMenu}>Login</Link>
-                <Link to="/register" className="nav-button" onClick={closeMenu}>
-                    Register
-                </Link>
+                {!authLoading && (
+                    user ? (
+                        <>
+                            <span>Welcome, {user.name}</span>
+
+                            <button
+                                type="button"
+                                className="nav-button"
+                                disabled={loggingOut}
+                                onClick={() => {
+                                    closeMenu();
+                                    onLogout();
+                                }}
+                            >
+                                {loggingOut ? "Logging out..." : "Logout"}
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <Link to="/login" onClick={closeMenu}>Login</Link>
+
+                            <Link
+                                to="/register"
+                                className="nav-button"
+                                onClick={closeMenu}
+                            >
+                                Register
+                            </Link>
+                        </>
+                    )
+                )}
             </div>
         </nav>
     );

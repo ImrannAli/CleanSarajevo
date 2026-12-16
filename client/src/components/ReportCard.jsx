@@ -1,5 +1,5 @@
-function ReportCard({ title, location, description, category, status }) {
-    const statusClass = status.toLowerCase().replace(/\s+/g, "-");
+function ReportCard({ title, location, description, category, status, children }) {
+    const statusClass = status.toLowerCase().replace(/[\s_]+/g, "-");
 
     return (
         <article className="report-card">
@@ -12,8 +12,10 @@ function ReportCard({ title, location, description, category, status }) {
             <p>{description}</p>
 
             <span className={`report-status status-${statusClass}`}>
-                {status}
+                {status.replace(/_/g, " ")}
             </span>
+
+            {children}
         </article>
     );
 }
