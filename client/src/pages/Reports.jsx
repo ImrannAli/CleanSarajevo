@@ -4,35 +4,14 @@ import { deleteReport } from "../services/reports.js";
 import { useState, useEffect } from "react";
 import "../styles/Reports.css";
 
-function Reports({ user }) {
-    const [reports, setReports] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-    const [search, setSearch] = useState("");
-    const [category, setCategory] = useState("All");
-
-    const [showForm, setShowForm] = useState(false);
-    const [editingReport, setEditingReport] = useState(null);
-    const [refreshKey, setRefreshKey] = useState(0);
-    const [actionError, setActionError] = useState("");
-    const [deletingId, setDeletingId] = useState(null);
+function useReports(query, refreshKey) {
+    const [result, setResult] = useState(null);
 
     useEffect(() => {
+        if (query === null) return;
         const controller = new AbortController();
-        const params = new URLSearchParams();
 
-        if (search.trim()) {
-            params.set("search", search.trim());
-        }
-
-        if (category !== "All") {
-            params.set("category", category);
-        }
-
-        setLoading(true);
-        setError("");
-
-        fetch(`/api/reports?${params.toString()}`, {
+        fetch(query ? `/api/reports?${query}` : "/api/reports", {
             signal: controller.signal
         })
             .then(response => {
@@ -44,31 +23,67 @@ function Reports({ user }) {
             })
             .then(data => {
                 if (!controller.signal.aborted) {
-                    setReports(data);
+                    setResult({ query, refreshKey, reports: data, error: "" });
                 }
             })
-            .catch(error => {
+            .catch(() => {
                 if (!controller.signal.aborted) {
-                    setError(error.message);
-                }
-            })
-            .finally(() => {
-                if (!controller.signal.aborted) {
-                    setLoading(false);
+                    setResult({
+                        query, refreshKey, reports: [],
+                        error: "Could not load reports. Please try again."
+                    });
                 }
             });
 
         return () => controller.abort();
-    }, [search, category, refreshKey]);
+    }, [query, refreshKey]);
+
+    const loading = result?.query !== query || result?.refreshKey !== refreshKey;
+    return {
+        reports: result?.reports ?? [],
+        loading,
+        error: loading ? "" : result.error
+    };
+}
+
+function Reports({ user }) {
+    const [search, setSearch] = useState("");
+    const [category, setCategory] = useState("All");
+    const [status, setStatus] = useState("");
+    const [location, setLocation] = useState("");
+    const [showForm, setShowForm] = useState(false);
+    const [editingReport, setEditingReport] = useState(null);
+    const [refreshKey, setRefreshKey] = useState(0);
+    const [actionError, setActionError] = useState("");
+    const [success, setSuccess] = useState("");
+    const [deletingId, setDeletingId] = useState(null);
+
+    const params = new URLSearchParams();
+    if (search.trim()) params.set("search", search.trim());
+    if (category !== "All") params.set("category", category);
+    if (status) params.set("status", status);
+    if (location) params.set("location", location);
+
+    // Keep all location choices available even when a filter returns no matches.
+    const all = useReports("", refreshKey);
+    const filtered = useReports(params.toString() || null, refreshKey);
+    const { reports, loading, error } = params.size ? filtered : all;
+    const locations = [...new Set(all.reports.map(report => report.location))]
+        .sort((a, b) => a.localeCompare(b, "bs"));
+
+    function clearFeedback() {
+        setActionError("");
+        setSuccess("");
+    }
 
     function openCreateForm() {
-        setActionError("");
+        clearFeedback();
         setEditingReport(null);
         setShowForm(true);
     }
 
     function openEditForm(report) {
-        setActionError("");
+        clearFeedback();
         setEditingReport(report);
         setShowForm(true);
     }
@@ -78,8 +93,9 @@ function Reports({ user }) {
         setEditingReport(null);
     }
 
-    function handleSaved() {
+    function handleSaved(message) {
         closeForm();
+        setSuccess(message);
         setRefreshKey(previous => previous + 1);
     }
 
@@ -88,11 +104,12 @@ function Reports({ user }) {
             return;
         }
 
-        setActionError("");
+        clearFeedback();
         setDeletingId(id);
 
         try {
-            await deleteReport(id);
+            const result = await deleteReport(id);
+            setSuccess(result.message);
             setRefreshKey(previous => previous + 1);
         } catch (error) {
             setActionError(error.message);
@@ -131,8 +148,9 @@ function Reports({ user }) {
             )}
 
             {actionError && <p role="alert">{actionError}</p>}
+            {success && <p role="status">{success}</p>}
 
-            <div className="report-controls">
+            <div className="report-controls" onChange={clearFeedback}>
                 <input
                     type="text"
                     placeholder="Search by title or description..."
@@ -153,21 +171,50 @@ function Reports({ user }) {
                     <option value="Pollution">Pollution</option>
                     <option value="Public Spaces">Public Spaces</option>
                 </select>
+
+                <select
+                    value={status}
+                    onChange={event => setStatus(event.target.value)}
+                    aria-label="Filter reports by status"
+                >
+                    <option value="">All statuses</option>
+                    <option value="reported">Reported</option>
+                    <option value="scheduled">Scheduled</option>
+                    <option value="in_progress">In progress</option>
+                    <option value="resolved">Resolved</option>
+                </select>
+
+                <select
+                    value={location}
+                    onChange={event => setLocation(event.target.value)}
+                    aria-label="Filter reports by location"
+                >
+                    <option value="">All locations</option>
+                    {location && !locations.includes(location) && (
+                        <option value={location}>{location}</option>
+                    )}
+                    {locations.map(place => (
+                        <option key={place} value={place}>{place}</option>
+                    ))}
+                </select>
             </div>
 
-            {loading && <p>Loading reports...</p>}
+            {loading && <p role="status">Loading reports...</p>}
 
             {error && <p role="alert">{error}</p>}
+            {!!params.size && all.error && !error && (
+                <p role="alert">Could not load all locations.</p>
+            )}
 
             {!loading && !error && (
                 <p className="reports-count">
-                    Showing {reports.length} reports
+                    Showing {reports.length} {reports.length === 1 ? "report" : "reports"}
                 </p>
             )}
 
             {!loading && !error && reports.length === 0 && (
                 <p className="no-reports">
-                    No matching reports found. Try another search or category.
+                    No matching reports found. Try changing your search or filters.
                 </p>
             )}
 

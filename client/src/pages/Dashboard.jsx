@@ -13,12 +13,12 @@ function Dashboard({ user, authLoading }) {
 
         let ignore = false;
 
-        setLoading(true);
-        setError("");
-
         getDashboard()
             .then(data => {
-                if (!ignore) setDashboard(data);
+                if (!ignore) {
+                    setError("");
+                    setDashboard(data);
+                }
             })
             .catch(error => {
                 if (!ignore) setError(error.message);
@@ -35,7 +35,7 @@ function Dashboard({ user, authLoading }) {
     if (authLoading) {
         return (
             <main className="dashboard-page">
-                <p>Checking authentication...</p>
+                <p role="status">Checking authentication...</p>
             </main>
         );
     }
@@ -60,7 +60,7 @@ function Dashboard({ user, authLoading }) {
     if (loading) {
         return (
             <main className="dashboard-page">
-                <p>Loading dashboard...</p>
+                <p role="status">Loading dashboard...</p>
             </main>
         );
     }

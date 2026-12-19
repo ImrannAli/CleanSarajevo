@@ -1,25 +1,11 @@
 
 import { useState } from "react";
-import { Link, useLocation } from "react-router";
-import { useEffect } from "react";
+import { Link } from "react-router";
 
 function Navbar({ user, authLoading, loggingOut, onLogout }) {
     const [menuOpen, setMenuOpen] = useState(false);
-    const location = useLocation();
 
     const closeMenu = () => setMenuOpen(false);
-
-    useEffect(() => {
-        if (location.pathname === "/" && location.hash) {
-            const sectionId = location.hash.substring(1);
-
-            requestAnimationFrame(() => {
-                document.getElementById(sectionId)?.scrollIntoView({
-                    behavior: "smooth"
-                });
-            });
-        }
-    }, [location.pathname, location.hash]);
 
     return (
         <nav className="navbar">
