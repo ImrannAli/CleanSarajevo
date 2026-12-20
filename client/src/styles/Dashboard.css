@@ -139,29 +139,6 @@
     font-size: 13px;
 }
 
-.dashboard-status {
-    flex-shrink: 0;
-    padding: 6px 11px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.dashboard-status.status-pending {
-    background: #fff3d9;
-    color: #946200;
-}
-
-.dashboard-status.status-resolved {
-    background: #e5f5e9;
-    color: #237a45;
-}
-
-.dashboard-status.status-in-progress {
-    background: #e7efff;
-    color: #315caa;
-}
-
 /* QUICK ACTIONS */
 
 .dashboard-actions {

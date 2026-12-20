@@ -88,7 +88,7 @@ function Events({ user }) {
 
                 {user ? (
                     <button
-                        className="events-header-button"
+                        className="events-header-button ui-button ui-button-primary"
                         onClick={() => {
                             setActionError("");
                             setShowForm(true);
@@ -100,7 +100,7 @@ function Events({ user }) {
                 ) : (
                     <Link
                         to="/register"
-                        className="events-header-button"
+                        className="events-header-button ui-button ui-button-primary"
                     >
                         Become a Volunteer →
                     </Link>
@@ -203,7 +203,11 @@ function Events({ user }) {
                                     {!hasStarted && !isOrganizer && (
                                         user ? (
                                             <button
-                                                className="event-register-link"
+                                                className={`ui-button ${
+                                                    event.is_joined
+                                                        ? "ui-button-secondary"
+                                                        : "ui-button-primary"
+                                                }`}
                                                 disabled={busyId !== null || showForm}
                                                 onClick={() => handleAction(
                                                     event.id,
@@ -224,7 +228,7 @@ function Events({ user }) {
                                                 className="event-register-link"
                                             >
                                                 Login to Join →
-                                            </Link>
+</Link>
                                         )
                                     )}
 
@@ -232,7 +236,7 @@ function Events({ user }) {
 
                                     {isOrganizer && hasStarted && !isResolved && (
                                         <button
-                                            className="event-register-link"
+                                            className="ui-button ui-button-success"
                                             disabled={busyId !== null || showForm}
                                             onClick={() => {
                                                 if (window.confirm(

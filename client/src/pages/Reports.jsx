@@ -114,6 +114,7 @@ function Reports({ user }) {
 
             {user && (
                 <button
+                    className="ui-button ui-button-primary"
                     onClick={openCreateForm}
                     disabled={showForm || deletingId !== null}
                 >
@@ -184,6 +185,7 @@ function Reports({ user }) {
                         {user && user.id === report.user_id && (
                             <div className="report-actions">
                                 <button
+                                    className="ui-button ui-button-secondary"
                                     onClick={() => openEditForm(report)}
                                     disabled={showForm || deletingId !== null}
                                 >
@@ -191,6 +193,7 @@ function Reports({ user }) {
                                 </button>
 
                                 <button
+                                    className="ui-button ui-button-danger"
                                     onClick={() => handleDelete(report.id)}
                                     disabled={showForm || deletingId !== null}
                                 >
