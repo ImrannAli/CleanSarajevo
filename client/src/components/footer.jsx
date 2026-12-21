@@ -1,3 +1,7 @@
+import { Link } from "react-router";
+
+const year = new Date().getFullYear();
+
 function Footer() {
   return (
     <footer className="footer" id="contact">
@@ -12,10 +16,10 @@ function Footer() {
 
         <div className="footer-links">
           <h3>Quick Links</h3>
-          <a href="#home">Home</a>
-          <a href="#about">About Us</a>
-          <a href="#initiatives">Our Initiatives</a>
-          <a href="#get-involved">Get Involved</a>
+          <Link to="/">Home</Link>
+          <Link to="/#about">About Us</Link>
+          <Link to="/#initiatives">Our Initiatives</Link>
+          <Link to="/#get-involved">Get Involved</Link>
         </div>
 
         <div className="footer-contact">
@@ -29,7 +33,7 @@ function Footer() {
 
       <div className="footer-bottom">
         <p>
-          © {new Date().getFullYear()} CleanSarajevo.
+          © {year} CleanSarajevo.
           All rights reserved.
         </p>
         <p>Made for a greener future 🌱</p>

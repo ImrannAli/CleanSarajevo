@@ -13,7 +13,10 @@ function CommunityStats() {
 
         getCommunityStats()
             .then(data => {
-                if (!ignore) setStats(data);
+                if (!ignore) {
+                    setError("");
+                    setStats(data);
+                }
             })
             .catch(error => {
                 if (!ignore) setError(error.message);
@@ -27,65 +30,59 @@ function CommunityStats() {
         };
     }, [key]);
 
-    const items = stats ? [
+    // Keep the space above the homepage anchors stable while totals load.
+    const items = [
         {
             icon: "👥",
-            value: stats.totalUsers,
+            value: stats?.totalUsers,
             label: "Community Members"
         },
         {
             icon: "📋",
-            value: stats.totalReports,
+            value: stats?.totalReports,
             label: "Submitted Reports"
         },
         {
             icon: "✅",
-            value: stats.resolvedReports,
+            value: stats?.resolvedReports,
             label: "Resolved Reports"
         },
         {
             icon: "📅",
-            value: stats.totalEvents,
+            value: stats?.totalEvents,
             label: "Cleanup Events"
         },
         {
             icon: "🤝",
-            value: stats.totalParticipations,
+            value: stats?.totalParticipations,
             label: "Event Participations"
         }
-    ] : [];
+    ];
 
     return (
         <section className="section">
             <div className="section-heading">
                 <span className="section-label">OUR IMPACT</span>
                 <h2>Our Community in Numbers</h2>
-                <p>
-                    See what our community has achieved together.
-                </p>
+                {error ? (
+                    <p role="alert">{error}</p>
+                ) : (
+                    <p role="status">
+                        {loading ? "Loading community statistics..." :
+                            "See what our community has achieved together."}
+                    </p>
+                )}
             </div>
 
-            {loading && <p>Loading community statistics...</p>}
-
-            {error && <p role="alert">{error}</p>}
-
-            {!loading && !error && (
-                <div className="initiative-grid">
-                    {items.map(item => (
-                        <article
-                            className="initiative-card"
-                            key={item.label}
-                        >
-                            <div className="initiative-icon">
-                                {item.icon}
-                            </div>
-
-                            <h2>{item.value}</h2>
-                            <h3>{item.label}</h3>
-                        </article>
-                    ))}
-                </div>
-            )}
+            <div className="initiative-grid" aria-busy={loading}>
+                {items.map(item => (
+                    <article className="initiative-card" key={item.label}>
+                        <div className="initiative-icon">{item.icon}</div>
+                        <h2>{error ? "—" : item.value ?? "…"}</h2>
+                        <h3>{item.label}</h3>
+                    </article>
+                ))}
+            </div>
         </section>
     );
 }

@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { login } from "../services/auth.js";
 import "../styles/auth.css";
 
 function Login({ onLogin }) {
     const navigate = useNavigate();
+    const { state } = useLocation();
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -19,7 +20,7 @@ function Login({ onLogin }) {
         try {
             const data = await login(email, password);
             onLogin(data.user);
-            navigate("/reports");
+            navigate("/reports", { replace: true });
         } catch (error) {
             setError(error.message);
         } finally {
@@ -35,6 +36,10 @@ function Login({ onLogin }) {
                 <p className="auth-description">
                     Welcome back! Sign in to continue making Sarajevo cleaner.
                 </p>
+
+                {state?.registered && !error && !loading && (
+                    <p role="status">Account created. Log in to continue.</p>
+                )}
 
                 <form className="auth-form" onSubmit={handleSubmit}>
                     <div className="form-group">

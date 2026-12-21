@@ -26,7 +26,7 @@ function Register() {
 
         try {
             await register(name, email, password);
-            navigate("/login");
+            navigate("/login", { state: { registered: true }, replace: true });
         } catch (error) {
             setError(error.message);
         } finally {

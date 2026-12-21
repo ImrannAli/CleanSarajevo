@@ -21,41 +21,29 @@ function ScrollToTop({ userId }) {
         pathname === "/dashboard" ? userId : null;
 
     useLayoutEffect(() => {
-        if (pathname !== "/" || !hash) {
-            window.scrollTo({
-                top: 0,
-                left: 0,
-                behavior: pathname === "/" ? "smooth" : "instant"
-            });
+        if (pathname === "/" && hash) {
+            const section = document.getElementById(hash.slice(1));
+            if (section) {
+                section.scrollIntoView({ behavior: "smooth" });
+                return;
+            }
         }
+
+        window.scrollTo({
+            top: 0,
+            left: 0,
+            behavior: pathname === "/" ? "smooth" : "instant"
+        });
     }, [pathname, key, hash, dashboardUserId]);
 
     return null;
 }
 
 function App() {
-    const [status, setStatus] = useState("Connecting...");
     const [user, setUser] = useState(null);
     const [authLoading, setAuthLoading] = useState(true);
     const [authError, setAuthError] = useState("");
     const [loggingOut, setLoggingOut] = useState(false);
-
-    useEffect(() => {
-        fetch("/api/health")
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error("Request failed");
-                }
-
-                return response.json();
-            })
-            .then(data => {
-                setStatus(data.status);
-            })
-            .catch(() => {
-                setStatus("Connection failed");
-            });
-    }, []);
 
     useEffect(() => {
         let ignore = false;
@@ -75,6 +63,11 @@ function App() {
             ignore = true;
         };
     }, []);
+
+    function handleLogin(account) {
+        setAuthError("");
+        setUser(account);
+    }
 
     async function handleLogout() {
         setAuthError("");
@@ -104,7 +97,7 @@ function App() {
             {authError && <p role="alert">{authError}</p>}
 
             <Routes>
-                <Route path="/" element={<Home />} />
+                <Route path="/" element={<Home user={user} />} />
 
                 <Route
                     path="/reports"
@@ -113,7 +106,7 @@ function App() {
 
                 <Route
                     path="/login"
-                    element={<Login onLogin={setUser} />}
+                    element={<Login onLogin={handleLogin} />}
                 />
 
                 <Route path="/register" element={<Register />} />
@@ -132,10 +125,6 @@ function App() {
                     element={<Events key={user?.id ?? "guest"} user={user} />}
                 />
             </Routes>
-
-            <div className="backend-status">
-                Backend status: {status}
-            </div>
 
             <Footer />
         </BrowserRouter>

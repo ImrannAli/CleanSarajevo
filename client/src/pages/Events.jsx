@@ -18,15 +18,19 @@ function Events({ user }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [actionError, setActionError] = useState("");
+    const [success, setSuccess] = useState("");
     const [showForm, setShowForm] = useState(false);
     const [refreshKey, setRefreshKey] = useState(0);
     const [busyId, setBusyId] = useState(null);
+    const [now, setNow] = useState(Date.now);
+
+    useEffect(() => {
+        const timer = setInterval(() => setNow(Date.now()), 30000);
+        return () => clearInterval(timer);
+    }, []);
 
     useEffect(() => {
         let ignore = false;
-
-        setLoading(true);
-        setError("");
 
         Promise.all([
             getEvents(),
@@ -34,6 +38,8 @@ function Events({ user }) {
         ])
             .then(([eventsData, reportsData]) => {
                 if (!ignore) {
+                    setError("");
+                    setNow(Date.now());
                     setEvents(eventsData);
                     setReports(reportsData);
                 }
@@ -54,20 +60,21 @@ function Events({ user }) {
         };
     }, [refreshKey]);
 
-    function handleSaved() {
+    function handleSaved(message) {
         setShowForm(false);
+        setSuccess(message);
         setLoading(true);
         setRefreshKey(previous => previous + 1);
     }
 
     async function handleAction(id, action) {
         setActionError("");
+        setSuccess("");
         setBusyId(id);
 
         try {
-            await action(id);
-            setLoading(true);
-            setRefreshKey(previous => previous + 1);
+            const result = await action(id);
+            handleSaved(result.message);
         } catch (error) {
             setActionError(error.message);
         } finally {
@@ -91,6 +98,7 @@ function Events({ user }) {
                         className="events-header-button"
                         onClick={() => {
                             setActionError("");
+                            setSuccess("");
                             setShowForm(true);
                         }}
                         disabled={showForm || loading || busyId !== null || !!error}
@@ -124,12 +132,15 @@ function Events({ user }) {
                         <h2>Cleanup Events</h2>
                     </div>
 
-                    <span className="events-count">
-                        {events.length} Events
-                    </span>
+                    {!loading && !error && (
+                        <span className="events-count">
+                            {events.length} {events.length === 1 ? "Event" : "Events"}
+                        </span>
+                    )}
                 </div>
 
-                {loading && <p>Loading events...</p>}
+                {success && <p role="status">{success}</p>}
+                {loading && <p role="status">Loading events...</p>}
                 {error && <p role="alert">{error}</p>}
                 {actionError && <p role="alert">{actionError}</p>}
 
@@ -145,7 +156,7 @@ function Events({ user }) {
                             user?.id === event.organizer_id;
 
                         const hasStarted =
-                            date.getTime() <= Date.now();
+                            date.getTime() <= now;
 
                         const associatedReport = reports.find(
                             report => report.id === event.report_id

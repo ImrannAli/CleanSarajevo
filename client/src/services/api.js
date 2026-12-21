@@ -12,8 +12,14 @@ export async function apiRequest(path, method = "GET", body) {
         options.body = JSON.stringify(body);
     }
 
-    const response = await fetch(path, options);
-    const text = await response.text();
+    let response;
+    let text;
+    try {
+        response = await fetch(path, options);
+        text = await response.text();
+    } catch (cause) {
+        throw new Error("Could not reach the server. Please try again.", { cause });
+    }
 
     let data;
 

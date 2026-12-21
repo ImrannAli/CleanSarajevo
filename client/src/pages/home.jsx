@@ -1,7 +1,8 @@
 import CommunityStats from "../components/CommunityStats.jsx";
 import { Link } from "react-router";
 
-function Home() {
+function Home({ user }) {
+    const volunteerLink = user ? "/events" : "/register";
     const initiatives = [
         {
             icon: "🌳",
@@ -44,13 +45,13 @@ function Home() {
                     </p>
 
                     <div className="hero-buttons">
-                        <Link to="/register" className="btn btn-primary">
+                        <Link to={volunteerLink} className="btn btn-primary">
                             Get Involved →
                         </Link>
 
-                        <a href="#about" className="btn btn-secondary">
+                        <Link to="/#about" className="btn btn-secondary">
                             Learn More
-                        </a>
+                        </Link>
 
                         <Link to="/reports" className="btn btn-outline">
                             Explore Reports
@@ -131,7 +132,7 @@ function Home() {
                         Whether you volunteer, recycle or spread awareness,
                         your contribution matters.
                     </p>
-                    <Link to="/register" className="btn btn-light">
+                    <Link to={volunteerLink} className="btn btn-light">
                         Become a Volunteer →
                     </Link>
                 </div>

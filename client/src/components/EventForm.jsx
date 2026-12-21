@@ -37,7 +37,7 @@ function EventForm({ reports, onSaved, onCancel }) {
         setLoading(true);
 
         try {
-            await createEvent({
+            const result = await createEvent({
                 report_id: Number(reportId),
                 title,
                 description,
@@ -45,7 +45,7 @@ function EventForm({ reports, onSaved, onCancel }) {
                 event_date: date.toISOString()
             });
 
-            onSaved();
+            onSaved(result.message);
         } catch (error) {
             setError(error.message);
         } finally {

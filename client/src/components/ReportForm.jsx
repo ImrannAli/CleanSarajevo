@@ -32,13 +32,10 @@ function ReportForm({ report, onSaved, onCancel }) {
         };
 
         try {
-            if (report) {
-                await updateReport(report.id, reportData);
-            } else {
-                await createReport(reportData);
-            }
-
-            onSaved();
+            const result = report
+                ? await updateReport(report.id, reportData)
+                : await createReport(reportData);
+            onSaved(result.message);
         } catch (error) {
             setError(error.message);
         } finally {
