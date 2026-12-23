@@ -2,11 +2,13 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router";
 import EventForm from "../components/EventForm.jsx";
 import { apiRequest } from "../services/api.js";
+
 import {
     getEvents,
     joinEvent,
     leaveEvent,
-    completeEvent
+    completeEvent,
+    deleteEvent
 } from "../services/events.js";
 
 import "../styles/Reports.css";
@@ -244,6 +246,24 @@ function Events({ user }) {
                                     )}
 
                                     {hasStarted && <p>Event has started or passed.</p>}
+                                    {isOrganizer && (
+    <button
+        type="button"
+        className="ui-button ui-button-danger"
+        disabled={busyId !== null || showForm}
+        onClick={() => {
+            if (window.confirm(
+                "Are you sure you want to delete this event?"
+            )) {
+                handleAction(event.id, deleteEvent);
+            }
+        }}
+    >
+        {busyId === event.id
+            ? "Please wait..."
+            : "Delete Event"}
+    </button>
+)}
 
                                     {isOrganizer && hasStarted && !isResolved && (
                                         <button
