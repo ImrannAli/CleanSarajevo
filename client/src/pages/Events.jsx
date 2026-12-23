@@ -2,11 +2,13 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router";
 import EventForm from "../components/EventForm.jsx";
 import { apiRequest } from "../services/api.js";
+
 import {
     getEvents,
     joinEvent,
     leaveEvent,
-    completeEvent
+    completeEvent,
+    deleteEvent
 } from "../services/events.js";
 
 import "../styles/Reports.css";
@@ -95,7 +97,7 @@ function Events({ user }) {
 
                 {user ? (
                     <button
-                        className="events-header-button"
+                        className="events-header-button ui-button ui-button-primary"
                         onClick={() => {
                             setActionError("");
                             setSuccess("");
@@ -108,7 +110,7 @@ function Events({ user }) {
                 ) : (
                     <Link
                         to="/register"
-                        className="events-header-button"
+                        className="events-header-button ui-button ui-button-primary"
                     >
                         Become a Volunteer →
                     </Link>
@@ -214,7 +216,11 @@ function Events({ user }) {
                                     {!hasStarted && !isOrganizer && (
                                         user ? (
                                             <button
-                                                className="event-register-link"
+                                                className={`ui-button ${
+                                                    event.is_joined
+                                                        ? "ui-button-secondary"
+                                                        : "ui-button-primary"
+                                                }`}
                                                 disabled={busyId !== null || showForm}
                                                 onClick={() => handleAction(
                                                     event.id,
@@ -235,15 +241,33 @@ function Events({ user }) {
                                                 className="event-register-link"
                                             >
                                                 Login to Join →
-                                            </Link>
+</Link>
                                         )
                                     )}
 
                                     {hasStarted && <p>Event has started or passed.</p>}
+                                    {isOrganizer && (
+    <button
+        type="button"
+        className="ui-button ui-button-danger"
+        disabled={busyId !== null || showForm}
+        onClick={() => {
+            if (window.confirm(
+                "Are you sure you want to delete this event?"
+            )) {
+                handleAction(event.id, deleteEvent);
+            }
+        }}
+    >
+        {busyId === event.id
+            ? "Please wait..."
+            : "Delete Event"}
+    </button>
+)}
 
                                     {isOrganizer && hasStarted && !isResolved && (
                                         <button
-                                            className="event-register-link"
+                                            className="ui-button ui-button-success"
                                             disabled={busyId !== null || showForm}
                                             onClick={() => {
                                                 if (window.confirm(

@@ -464,6 +464,7 @@
     flex-direction: column;
     text-align: center;
   }
+}
 
 
 /* IMPROVED NAVIGATION AND BUTTONS */
@@ -549,6 +550,4 @@
         max-height: calc(100vh - 68px);
         overflow-y: auto;
     }
-}
-
 }

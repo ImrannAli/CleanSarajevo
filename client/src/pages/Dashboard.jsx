@@ -176,7 +176,7 @@ function Dashboard({ user, authLoading }) {
                                     <span
                                         className={`dashboard-status status-${statusClass}`}
                                     >
-                                        {report.status.replace(/_/g, " ")}
+                                        {report.status.replace(/_/g, " ").replace(/\b\w/g, char => char.toUpperCase())}
                                     </span>
                                 </article>
                             );

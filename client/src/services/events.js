@@ -19,3 +19,6 @@ export function leaveEvent(id) {
 export function completeEvent(id) {
     return apiRequest(`/api/events/${id}/complete`, "PATCH");
 }
+export function deleteEvent(id) {
+    return apiRequest(`/api/events/${id}`, "DELETE");
+}

@@ -134,30 +134,6 @@
     font-weight: 700;
 }
 
-.report-status {
-    display: inline-block;
-    margin-top: 12px;
-    padding: 5px 11px;
-    border-radius: 20px;
-    font-size: 0.78rem;
-    font-weight: 700;
-}
-
-.status-pending {
-    background: #fff3cd;
-    color: #856404;
-}
-
-.status-resolved {
-    background: #dff3e5;
-    color: #21683a;
-}
-
-.status-in-progress {
-    background: #e2efff;
-    color: #24558b;
-}
-
 /* Empty search results */
 
 .no-reports {

@@ -1,6 +1,8 @@
 
 const db = require("../database/db");
 
+
+
 function findEvent(id, userId = null) {
     return db.prepare(`
         SELECT
@@ -395,11 +397,84 @@ function completeEvent(req, res) {
 }
 
 
+function deleteEvent(req, res) {
+    try {
+        const id = Number(req.params.id);
+        const userId = req.session.userId;
+
+        if (!Number.isSafeInteger(id) || id <= 0) {
+            return res.status(400).json({
+                message: "Invalid event ID"
+            });
+        }
+
+        db.exec("BEGIN IMMEDIATE");
+
+        try {
+            const event = db.prepare(`
+                SELECT id, organizer_id, report_id
+                FROM events
+                WHERE id = ?
+            `).get(id);
+
+            if (!event) {
+                db.exec("ROLLBACK");
+
+                return res.status(404).json({
+                    message: "Event not found"
+                });
+            }
+
+            if (event.organizer_id !== userId) {
+                db.exec("ROLLBACK");
+
+                return res.status(403).json({
+                    message: "Only the organizer can delete this event"
+                });
+            }
+
+            db.prepare(`
+                DELETE FROM events
+                WHERE id = ?
+            `).run(id);
+
+            db.prepare(`
+                UPDATE reports
+                SET status = 'reported'
+                WHERE id = ?
+                AND status = 'scheduled'
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM events
+                    WHERE report_id = ?
+                )
+            `).run(event.report_id, event.report_id);
+
+            db.exec("COMMIT");
+
+        } catch (error) {
+            db.exec("ROLLBACK");
+            throw error;
+        }
+
+        return res.json({
+            message: "Event deleted successfully"
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        return res.status(500).json({
+            message: "Failed to delete event"
+        });
+    }
+}
 module.exports = {
     getEvents,
     getEventById,
     createEvent,
     joinEvent,
     leaveEvent,
-    completeEvent
+    completeEvent,
+    deleteEvent
 };

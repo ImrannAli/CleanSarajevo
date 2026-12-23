@@ -1,4 +1,3 @@
-
 const express = require("express");
 
 const requireAuth = require("../middleware/authMiddleware");
@@ -9,7 +8,8 @@ const {
     createEvent,
     joinEvent,
     leaveEvent,
-    completeEvent
+    completeEvent,
+    deleteEvent
 } = require("../controllers/eventController");
 
 const router = express.Router();
@@ -25,5 +25,7 @@ router.post("/:id/join", requireAuth, joinEvent);
 router.delete("/:id/leave", requireAuth, leaveEvent);
 
 router.patch("/:id/complete", requireAuth, completeEvent);
+
+router.delete("/:id", requireAuth, deleteEvent);
 
 module.exports = router;
