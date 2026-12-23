@@ -27,22 +27,6 @@
     line-height: 1.7;
 }
 
-.events-header-button {
-    display: inline-block;
-    padding: 13px 20px;
-    border-radius: 8px;
-    background: var(--primary-color);
-    color: white;
-    font-size: 14px;
-    font-weight: 700;
-    transition: 0.2s;
-}
-
-.events-header-button:hover {
-    background: var(--primary-dark);
-    transform: translateY(-2px);
-}
-
 .events-section-heading {
     display: flex;
     justify-content: space-between;
@@ -72,20 +56,24 @@
     gap: 20px;
 }
 
+/* IMPROVED EVENT CARDS */
+
 .event-card {
     display: flex;
+    align-items: flex-start;
     gap: 22px;
-    padding: 25px;
-    background: white;
-    border: 1px solid #e8eee8;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.025);
-    transition: transform 0.2s, box-shadow 0.2s;
+    min-width: 0;
+    padding: 26px;
+    border: 1px solid #e1ebe2;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 4px 16px rgba(24, 92, 51, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .event-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 9px 22px rgba(24, 92, 51, 0.10);
 }
 
 .event-date {
@@ -94,68 +82,78 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 72px;
-    height: 90px;
-    border-radius: 9px;
+    width: 76px;
+    min-height: 96px;
+    padding: 10px 5px;
+    border: 1px solid #d8eadb;
+    border-radius: 11px;
     background: var(--accent-color);
     color: var(--primary-dark);
 }
 
 .event-date span {
-    font-size: 28px;
+    font-size: 30px;
     font-weight: 800;
     line-height: 1.1;
 }
 
 .event-date strong {
-    margin-top: 4px;
+    margin-top: 5px;
     font-size: 13px;
+    letter-spacing: 0.7px;
 }
 
 .event-date small {
     margin-top: 3px;
+    color: var(--muted-color);
     font-size: 11px;
 }
 
 .event-details {
+    flex: 1;
     min-width: 0;
 }
 
-.event-category {
-    color: var(--primary-color);
-    font-size: 11px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
 .event-details h3 {
-    margin: 8px 0;
+    margin: 9px 0 10px;
     color: var(--primary-dark);
-    font-size: 18px;
+    font-size: 19px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
 }
 
 .event-location {
-    margin-bottom: 12px;
+    margin: 0 0 12px;
     color: var(--muted-color);
-    font-size: 12px;
+    font-size: 13px;
+    font-weight: 600;
 }
 
 .event-description {
-    margin-bottom: 18px;
+    margin: 0 0 16px;
     color: var(--text-color);
     font-size: 13px;
-    line-height: 1.6;
+    line-height: 1.7;
 }
 
-.event-register-link {
-    color: var(--primary-color);
-    font-size: 13px;
-    font-weight: 700;
+/* Event information: time, organizer, report and participants */
+
+.event-details > p:not(.event-location):not(.event-description) {
+    display: inline-block;
+    margin: 4px 6px 4px 0;
+    padding: 6px 9px;
+    border-radius: 6px;
+    background: #f3f7f3;
+    color: var(--muted-color);
+    font-size: 11px;
+    line-height: 1.4;
 }
 
-.event-register-link:hover {
-    text-decoration: underline;
+/* Event action spacing */
+
+.event-details .ui-button,
+.event-details .event-register-link {
+    margin-top: 15px;
 }
 
 .events-demo-note {
@@ -200,5 +198,38 @@
 
     .events-demo-note {
         text-align: left;
+    }
+}
+
+@media (max-width: 650px) {
+    .events-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .event-card {
+        gap: 14px;
+        padding: 19px 16px;
+    }
+
+    .event-date {
+        width: 64px;
+        min-height: 84px;
+    }
+
+    .event-date span {
+        font-size: 25px;
+    }
+
+    .event-details h3 {
+        font-size: 17px;
+    }
+
+    .event-details .ui-button {
+        width: 100%;
+    }
+
+    .events-header {
+        padding: 26px 20px;
     }
 }

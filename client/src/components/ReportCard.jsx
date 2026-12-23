@@ -12,7 +12,7 @@ function ReportCard({ title, location, description, category, status, children }
             <p>{description}</p>
 
             <span className={`report-status status-${statusClass}`}>
-                {status.replace(/_/g, " ")}
+                {status.replace(/_/g, " ").replace(/\b\w/g, char => char.toUpperCase())}
             </span>
 
             {children}

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { createReport, updateReport } from "../services/reports.js";
+import "../styles/Forms.css";
 
 function ReportForm({ report, onSaved, onCancel }) {
     const [title, setTitle] = useState(report?.title ?? "");
@@ -106,11 +107,20 @@ function ReportForm({ report, onSaved, onCancel }) {
 
             {error && <p role="alert">{error}</p>}
 
-            <button type="submit" disabled={loading}>
+            <button
+                type="submit"
+                className="ui-button ui-button-primary"
+                disabled={loading}
+            >
                 {loading ? "Saving..." : report ? "Save Changes" : "Submit Report"}
             </button>
 
-            <button type="button" onClick={onCancel} disabled={loading}>
+            <button
+                type="button"
+                className="ui-button ui-button-secondary"
+                onClick={onCancel}
+                disabled={loading}
+            >
                 Cancel
             </button>
         </form>

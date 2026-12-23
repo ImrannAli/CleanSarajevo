@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { createEvent } from "../services/events.js";
+import "../styles/Forms.css";
 
 function EventForm({ reports, onSaved, onCancel }) {
     const [reportId, setReportId] = useState("");
@@ -134,6 +135,7 @@ function EventForm({ reports, onSaved, onCancel }) {
 
             <button
                 type="submit"
+                className="ui-button ui-button-primary"
                 disabled={loading || availableReports.length === 0}
             >
                 {loading ? "Creating..." : "Create Event"}
@@ -141,6 +143,7 @@ function EventForm({ reports, onSaved, onCancel }) {
 
             <button
                 type="button"
+                className="ui-button ui-button-secondary"
                 onClick={onCancel}
                 disabled={loading}
             >
