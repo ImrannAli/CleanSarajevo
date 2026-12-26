@@ -1,39 +1,15 @@
-
 const db = require("../database/db");
+const validateDetails = require("../utils/validateDetails");
 
-function validateReport(body) {
-    const { title, description, location, category } = body || {};
+const categories = ["Litter", "Illegal dumping", "Waste", "Pollution", "Public Spaces"];
 
-    if (
-        typeof title !== "string" ||
-        typeof description !== "string" ||
-        typeof location !== "string" ||
-        typeof category !== "string"
-    ) {
+function validateReport(body, defaultPriority = "Normal") {
+    const details = validateDetails(body);
+    const { category, priority = defaultPriority } = body || {};
+    if (!details || !categories.includes(category) || !["Low", "Normal", "High"].includes(priority)) {
         return null;
     }
-
-    const report = {
-        title: title.trim(),
-        description: description.trim(),
-        location: location.trim(),
-        category: category.trim()
-    };
-
-    if (
-        report.title.length < 3 ||
-        report.title.length > 100 ||
-        report.description.length < 10 ||
-        report.description.length > 2000 ||
-        report.location.length < 2 ||
-        report.location.length > 200 ||
-        report.category.length < 2 ||
-        report.category.length > 50
-    ) {
-        return null;
-    }
-
-    return report;
+    return { ...details, category, priority };
 }
 
 function createReport(req, res) {
@@ -42,7 +18,7 @@ function createReport(req, res) {
 
         if (!report) {
             return res.status(400).json({
-                message: "Invalid report information"
+                message: "Check the title, location, category and priority. Describe the issue in at least three different words (10–2000 characters)."
             });
         }
 
@@ -50,14 +26,15 @@ function createReport(req, res) {
 
         const result = db.prepare(`
             INSERT INTO reports
-            (user_id, title, description, location, category, status)
-            VALUES (?, ?, ?, ?, ?, 'reported')
+            (user_id, title, description, location, category, priority, status)
+            VALUES (?, ?, ?, ?, ?, ?, 'reported')
         `).run(
             userId,
             report.title,
             report.description,
             report.location,
-            report.category
+            report.category,
+            report.priority
         );
 
         const newReport = db.prepare(`
@@ -105,37 +82,28 @@ function updateReport(req, res) {
             });
         }
 
-        const report = validateReport(req.body);
+        const report = validateReport(req.body, existingReport.priority);
 
         if (!report) {
             return res.status(400).json({
-                message: "Invalid report information"
+                message: "Check the title, location, category and priority. Describe the issue in at least three different words (10–2000 characters)."
             });
         }
-const linkedEvent = db.prepare(`
-    SELECT id
-    FROM events
-    WHERE report_id = ?
-    LIMIT 1
-`).get(id);
 
-if (linkedEvent) {
-    return res.status(409).json({
-        message: "Cannot delete a report with an associated cleanup event"
-    });
-}
         db.prepare(`
             UPDATE reports
             SET title = ?,
                 description = ?,
                 location = ?,
-                category = ?
+                category = ?,
+                priority = ?
             WHERE id = ? AND user_id = ?
         `).run(
             report.title,
             report.description,
             report.location,
             report.category,
+            report.priority,
             id,
             userId
         );
@@ -182,6 +150,16 @@ function deleteReport(req, res) {
         if (existingReport.user_id !== userId) {
             return res.status(403).json({
                 message: "You cannot delete another user's report"
+            });
+        }
+
+        const linkedEvent = db.prepare(
+            "SELECT id FROM events WHERE report_id = ? LIMIT 1"
+        ).get(id);
+
+        if (linkedEvent) {
+            return res.status(409).json({
+                message: "Cannot delete a report with an associated cleanup event"
             });
         }
 

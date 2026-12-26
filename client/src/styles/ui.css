@@ -121,12 +121,13 @@
     white-space: nowrap;
 }
 
-.status-badge--pending {
+.status-badge--reported {
     background: #fff3cd;
     color: #856404;
     border-color: #f2dfa0;
 }
 
+.status-badge--scheduled,
 .status-badge--in-progress {
     background: #e2efff;
     color: #24558b;

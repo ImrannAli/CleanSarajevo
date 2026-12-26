@@ -21,6 +21,7 @@ function Events({ user }) {
     const [error, setError] = useState("");
     const [actionError, setActionError] = useState("");
     const [success, setSuccess] = useState("");
+    const [editingEvent, setEditingEvent] = useState(null);
     const [showForm, setShowForm] = useState(false);
     const [refreshKey, setRefreshKey] = useState(0);
     const [busyId, setBusyId] = useState(null);
@@ -60,10 +61,11 @@ function Events({ user }) {
         return () => {
             ignore = true;
         };
-    }, [refreshKey]);
+    }, [refreshKey, user?.id]);
 
     function handleSaved(message) {
         setShowForm(false);
+        setEditingEvent(null);
         setSuccess(message);
         setLoading(true);
         setRefreshKey(previous => previous + 1);
@@ -79,6 +81,7 @@ function Events({ user }) {
             handleSaved(result.message);
         } catch (error) {
             setActionError(error.message);
+            if (error.status === 409) setRefreshKey(previous => previous + 1);
         } finally {
             setBusyId(null);
         }
@@ -91,8 +94,8 @@ function Events({ user }) {
                 <h1>Community Events</h1>
 
                 <p>
-                    Take part in local activities, meet other volunteers
-                    and help make Sarajevo a cleaner, greener city.
+                    Residents organize these cleanups. Confirm the meeting point before you go
+                    and leave hazardous waste to local services.
                 </p>
 
                 {user ? (
@@ -101,6 +104,7 @@ function Events({ user }) {
                         onClick={() => {
                             setActionError("");
                             setSuccess("");
+                            setEditingEvent(null);
                             setShowForm(true);
                         }}
                         disabled={showForm || loading || busyId !== null || !!error}
@@ -119,9 +123,14 @@ function Events({ user }) {
 
             {user && showForm && (
                 <EventForm
+                    key={editingEvent?.id ?? "new"}
+                    editingEvent={editingEvent}
                     reports={reports}
                     onSaved={handleSaved}
-                    onCancel={() => setShowForm(false)}
+                    onCancel={() => {
+                        setEditingEvent(null);
+                        setShowForm(false);
+                    }}
                 />
             )}
 
@@ -160,12 +169,8 @@ function Events({ user }) {
                         const hasStarted =
                             date.getTime() <= now;
 
-                        const associatedReport = reports.find(
-                            report => report.id === event.report_id
-                        );
-
-                        const isResolved =
-                            associatedReport?.status === "resolved";
+                        const isResolved = event.report_status === "resolved";
+                        const full = event.capacity !== null && event.participant_count >= event.capacity;
 
                         return (
                             <article className="event-card" key={event.id}>
@@ -203,7 +208,13 @@ function Events({ user }) {
 
                                     <p>Organizer: {event.organizer_name}</p>
                                     <p>Report: {event.report_title}</p>
-                                    <p>Participants: {event.participant_count}</p>
+                                    <div className="event-seats">
+                                        {event.capacity === null
+                                            ? `${event.participant_count} signed up · No limit set`
+                                            : `${event.participant_count} / ${event.capacity} places filled`}
+                                        {full && " · Full"}
+                                        <small>Includes the organizer</small>
+                                    </div>
 
                                     {isResolved && <p>Report resolved</p>}
 
@@ -213,7 +224,7 @@ function Events({ user }) {
                                         <p>You have joined this event.</p>
                                     )}
 
-                                    {!hasStarted && !isOrganizer && (
+                                    {!hasStarted && !isOrganizer && (Boolean(event.is_joined) || (!full && !isResolved)) && (
                                         user ? (
                                             <button
                                                 className={`ui-button ${
@@ -241,29 +252,41 @@ function Events({ user }) {
                                                 className="event-register-link"
                                             >
                                                 Login to Join →
-</Link>
+                                            </Link>
                                         )
                                     )}
 
                                     {hasStarted && <p>Event has started or passed.</p>}
+                                    {isOrganizer && !hasStarted && !isResolved && (
+                                        <button
+                                            type="button"
+                                            className="ui-button ui-button-secondary"
+                                            disabled={busyId !== null || showForm}
+                                            onClick={() => {
+                                                setEditingEvent(event);
+                                                setSuccess("");
+                                                setActionError("");
+                                                setShowForm(true);
+                                            }}
+                                        >
+                                            Edit Event
+                                        </button>
+                                    )}
+
                                     {isOrganizer && (
-    <button
-        type="button"
-        className="ui-button ui-button-danger"
-        disabled={busyId !== null || showForm}
-        onClick={() => {
-            if (window.confirm(
-                "Are you sure you want to delete this event?"
-            )) {
-                handleAction(event.id, deleteEvent);
-            }
-        }}
-    >
-        {busyId === event.id
-            ? "Please wait..."
-            : "Delete Event"}
-    </button>
-)}
+                                        <button
+                                            type="button"
+                                            className="ui-button ui-button-danger"
+                                            disabled={busyId !== null || showForm}
+                                            onClick={() => {
+                                                if (window.confirm("Delete this event and remove all signups?")) {
+                                                    handleAction(event.id, deleteEvent);
+                                                }
+                                            }}
+                                        >
+                                            {busyId === event.id ? "Please wait..." : "Delete Event"}
+                                        </button>
+                                    )}
 
                                     {isOrganizer && hasStarted && !isResolved && (
                                         <button

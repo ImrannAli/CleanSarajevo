@@ -49,6 +49,7 @@ function useReports(query, refreshKey) {
 function Reports({ user }) {
     const [search, setSearch] = useState("");
     const [category, setCategory] = useState("All");
+    const [priority, setPriority] = useState("");
     const [status, setStatus] = useState("");
     const [location, setLocation] = useState("");
     const [showForm, setShowForm] = useState(false);
@@ -61,6 +62,7 @@ function Reports({ user }) {
     const params = new URLSearchParams();
     if (search.trim()) params.set("search", search.trim());
     if (category !== "All") params.set("category", category);
+    if (priority) params.set("priority", priority);
     if (status) params.set("status", status);
     if (location) params.set("location", location);
 
@@ -124,8 +126,8 @@ function Reports({ user }) {
                 <span className="section-label">COMMUNITY REPORTS</span>
                 <h1>Environmental Reports</h1>
                 <p>
-                    Explore environmental issues around Sarajevo and
-                    follow the progress of reports submitted by the community.
+                    Residents set the priority of their reports. Open issues appear first,
+                    with the highest priorities at the top.
                 </p>
             </div>
 
@@ -171,6 +173,17 @@ function Reports({ user }) {
                     <option value="Waste">Waste</option>
                     <option value="Pollution">Pollution</option>
                     <option value="Public Spaces">Public Spaces</option>
+                </select>
+
+                <select
+                    value={priority}
+                    onChange={event => setPriority(event.target.value)}
+                    aria-label="Filter reports by priority"
+                >
+                    <option value="">All priorities</option>
+                    <option>High</option>
+                    <option>Normal</option>
+                    <option>Low</option>
                 </select>
 
                 <select
@@ -228,6 +241,7 @@ function Reports({ user }) {
                         description={report.description}
                         category={report.category}
                         status={report.status}
+                        priority={report.priority}
                     >
                         {user && user.id === report.user_id && (
                             <div className="report-actions">

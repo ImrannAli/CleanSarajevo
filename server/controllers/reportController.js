@@ -4,9 +4,9 @@ const db = require("../database/db");
 
 function getReports(req, res) {
     try {
-        const { status, category, location, search } = req.query;
+        const { status, category, location, search, priority } = req.query;
 
-        const filters = { status, category, location, search };
+        const filters = { status, category, location, search, priority };
 
         for (const value of Object.values(filters)) {
             if (value !== undefined && typeof value !== "string") {
@@ -24,6 +24,14 @@ function getReports(req, res) {
         `;
 
         const params = [];
+
+        if (priority) {
+            if (!["Low", "Normal", "High"].includes(priority)) {
+                return res.status(400).json({ message: "Invalid priority" });
+            }
+            sql += " AND reports.priority = ?";
+            params.push(priority);
+        }
 
         if (status) {
             sql += " AND reports.status = ?";
@@ -45,7 +53,9 @@ function getReports(req, res) {
             params.push(`%${search}%`, `%${search}%`);
         }
 
-        sql += " ORDER BY reports.created_at DESC, reports.id DESC";
+        sql += ` ORDER BY (reports.status = 'resolved'),
+            CASE reports.priority WHEN 'High' THEN 0 WHEN 'Normal' THEN 1 ELSE 2 END,
+            reports.created_at DESC, reports.id DESC`;
 
         const reports = db.prepare(sql).all(...params);
 

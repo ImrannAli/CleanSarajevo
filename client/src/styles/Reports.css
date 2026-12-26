@@ -62,7 +62,7 @@
 }
 
 .report-controls select {
-    min-width: 190px;
+    min-width: 148px;
     max-width: min(100%, 260px);
     cursor: pointer;
 }
@@ -170,4 +170,31 @@
     .reports-page .report-card {
         padding: 20px;
     }
+}
+
+
+.report-labels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.priority {
+    color: #415450;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.priority-High {
+    color: #a13214;
+}
+
+.reports-grid .report-card {
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.report-card .status-badge {
+    margin-top: 10px;
 }

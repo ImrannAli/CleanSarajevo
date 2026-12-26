@@ -1,13 +1,23 @@
 import { useState, useEffect, useRef } from "react";
-import { createEvent } from "../services/events.js";
+import { createEvent, updateEvent } from "../services/events.js";
 import "../styles/Forms.css";
 
-function EventForm({ reports, onSaved, onCancel }) {
-    const [reportId, setReportId] = useState("");
-    const [title, setTitle] = useState("");
-    const [description, setDescription] = useState("");
-    const [location, setLocation] = useState("");
-    const [eventDate, setEventDate] = useState("");
+// A datetime-local field displays local clock time. The API stores UTC.
+function localTime(iso) {
+    if (!iso) return "";
+    const date = new Date(iso);
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+        .toISOString().slice(0, 16);
+}
+
+function EventForm({ reports, editingEvent, onSaved, onCancel }) {
+    const locked = editingEvent?.participant_count > 1;
+    const [reportId, setReportId] = useState(editingEvent?.report_id ?? "");
+    const [title, setTitle] = useState(editingEvent?.title ?? "");
+    const [description, setDescription] = useState(editingEvent?.description ?? "");
+    const [location, setLocation] = useState(editingEvent?.location ?? "");
+    const [capacity, setCapacity] = useState(editingEvent?.capacity ?? Math.max(10, editingEvent?.participant_count ?? 0));
+    const [eventDate, setEventDate] = useState(localTime(editingEvent?.event_date));
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
@@ -28,7 +38,8 @@ function EventForm({ reports, onSaved, onCancel }) {
         event.preventDefault();
         setError("");
 
-        const date = new Date(eventDate);
+        const unchanged = editingEvent && localTime(editingEvent.event_date) === eventDate;
+        const date = new Date(unchanged ? editingEvent.event_date : eventDate);
 
         if (Number.isNaN(date.getTime()) || date.getTime() <= Date.now()) {
             setError("Please select a future date and time.");
@@ -38,13 +49,17 @@ function EventForm({ reports, onSaved, onCancel }) {
         setLoading(true);
 
         try {
-            const result = await createEvent({
+            const data = {
+                capacity: Number(capacity),
                 report_id: Number(reportId),
                 title,
                 description,
                 location,
                 event_date: date.toISOString()
-            });
+            };
+            const result = editingEvent
+                ? await updateEvent(editingEvent.id, data)
+                : await createEvent(data);
 
             onSaved(result.message);
         } catch (error) {
@@ -60,12 +75,14 @@ function EventForm({ reports, onSaved, onCancel }) {
             className="report-form"
             onSubmit={handleSubmit}
         >
-            <h2>Organize a Cleanup Event</h2>
+            <h2>{editingEvent ? "Edit Cleanup Event" : "Organize a Cleanup Event"}</h2>
+            {locked && <p>Other volunteers have joined. You can only adjust the group size.</p>}
 
             <div>
                 <label htmlFor="event-report">Associated report</label>
                 <select
                     id="event-report"
+                    disabled={Boolean(editingEvent)}
                     value={reportId}
                     onChange={event => setReportId(event.target.value)}
                     required
@@ -88,6 +105,7 @@ function EventForm({ reports, onSaved, onCancel }) {
                 <label htmlFor="event-title">Title</label>
                 <input
                     id="event-title"
+                    disabled={locked}
                     value={title}
                     onChange={event => setTitle(event.target.value)}
                     minLength={3}
@@ -100,6 +118,8 @@ function EventForm({ reports, onSaved, onCancel }) {
                 <label htmlFor="event-description">Description</label>
                 <textarea
                     id="event-description"
+                    placeholder="Describe the task in at least three different words."
+                    disabled={locked}
                     value={description}
                     onChange={event => setDescription(event.target.value)}
                     minLength={10}
@@ -112,6 +132,7 @@ function EventForm({ reports, onSaved, onCancel }) {
                 <label htmlFor="event-location">Location</label>
                 <input
                     id="event-location"
+                    disabled={locked}
                     value={location}
                     onChange={event => setLocation(event.target.value)}
                     minLength={2}
@@ -124,11 +145,20 @@ function EventForm({ reports, onSaved, onCancel }) {
                 <label htmlFor="event-date">Date and time</label>
                 <input
                     id="event-date"
+                    disabled={locked}
                     type="datetime-local"
                     value={eventDate}
                     onChange={event => setEventDate(event.target.value)}
                     required
                 />
+            </div>
+
+            <div>
+                <label htmlFor="event-capacity">Group size including the organizer (2–100)</label>
+                <input id="event-capacity" type="number" min={Math.max(2, editingEvent?.participant_count ?? 0)}
+                    max={100} step={1} required value={capacity}
+                    onChange={event => setCapacity(event.target.value)} />
+                <small>Choose the maximum number of people needed for this cleanup.</small>
             </div>
 
             {error && <p role="alert">{error}</p>}
@@ -138,7 +168,7 @@ function EventForm({ reports, onSaved, onCancel }) {
                 className="ui-button ui-button-primary"
                 disabled={loading || availableReports.length === 0}
             >
-                {loading ? "Creating..." : "Create Event"}
+                {loading ? "Saving..." : editingEvent ? "Save Changes" : "Create Event"}
             </button>
 
             <button

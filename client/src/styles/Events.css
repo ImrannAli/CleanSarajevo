@@ -233,3 +233,33 @@
         padding: 26px 20px;
     }
 }
+
+
+.event-seats {
+    margin: 10px 0;
+    color: var(--primary-dark);
+    font-weight: 750;
+}
+
+.event-seats small,
+.report-form small {
+    display: block;
+    margin-top: 4px;
+    font-weight: 400;
+    color: var(--muted-color);
+}
+
+.event-details {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.event-details button + button {
+    margin-inline-start: 8px;
+}
+
+@media (max-width: 650px) {
+    .event-details button + button {
+        margin-inline-start: 0;
+    }
+}

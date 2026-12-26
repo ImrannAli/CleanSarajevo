@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS reports (
     description TEXT NOT NULL,
     location TEXT NOT NULL,
     category TEXT NOT NULL,
+    priority TEXT NOT NULL DEFAULT 'Normal' CHECK (priority IN ('Low', 'Normal', 'High')),
     status TEXT NOT NULL DEFAULT 'reported'
         CHECK (status IN (
             'reported',
@@ -34,6 +35,7 @@ CREATE TABLE IF NOT EXISTS events (
     description TEXT NOT NULL,
     location TEXT NOT NULL,
     event_date TEXT NOT NULL,
+    capacity INTEGER CHECK (capacity IS NULL OR (typeof(capacity) = 'integer' AND capacity BETWEEN 2 AND 100)),
     created_at TEXT DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (organizer_id) REFERENCES users(id),

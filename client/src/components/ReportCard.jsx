@@ -1,9 +1,12 @@
-function ReportCard({ title, location, description, category, status, children }) {
+function ReportCard({ title, location, description, category, status, priority, children }) {
     const statusClass = status.toLowerCase().replace(/[\s_]+/g, "-");
 
     return (
         <article className="report-card">
-            <span className="report-category">{category}</span>
+            <div className="report-labels">
+                <span className="report-category">{category}</span>
+                <span className={`priority priority-${priority}`}>{priority} priority</span>
+            </div>
 
             <h2>{title}</h2>
 
@@ -11,7 +14,7 @@ function ReportCard({ title, location, description, category, status, children }
 
             <p>{description}</p>
 
-            <span className={`report-status status-${statusClass}`}>
+            <span className={`status-badge status-badge--${statusClass}`}>
                 {status.replace(/_/g, " ").replace(/\b\w/g, char => char.toUpperCase())}
             </span>
 
