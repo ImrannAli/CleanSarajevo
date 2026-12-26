@@ -86,7 +86,7 @@ function Dashboard({ user, authLoading }) {
             icon: "✅",
             value: dashboard.stats.resolvedReports,
             label: "Resolved Reports",
-            description: "Your successfully addressed reports"
+            description: "Your reports marked resolved"
         },
         {
             icon: "📅",
@@ -98,7 +98,7 @@ function Dashboard({ user, authLoading }) {
             icon: "🤝",
             value: dashboard.stats.eventsJoined,
             label: "Events Joined",
-            description: "Your cleanup event participation"
+            description: "Includes events you organize"
         }
     ];
 
@@ -174,7 +174,7 @@ function Dashboard({ user, authLoading }) {
                                     </div>
 
                                     <span
-                                        className={`dashboard-status status-${statusClass}`}
+                                        className={`status-badge status-badge--${statusClass}`}
                                     >
                                         {report.status.replace(/_/g, " ").replace(/\b\w/g, char => char.toUpperCase())}
                                     </span>

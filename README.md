@@ -75,7 +75,7 @@ outcomes.
 
 - Create environmental reports.
 - Browse community reports.
-- Search and filter reports.
+- Filter by category, location, status or reporter priority. Search titles and descriptions.
 - Edit and delete owned reports.
 - Track report progress.
 - Ownership-based authorization.
@@ -85,7 +85,8 @@ outcomes.
 - Organize cleanup events linked to environmental reports.
 - Browse community events.
 - Join and leave events.
-- Track participant counts.
+- Set a limit of 2 to 100 people including the organizer. The server enforces the last place at signup.
+- Edit upcoming events as the organizer. After another volunteer joins, only the limit can change and it cannot drop below current signups.
 - Complete events and resolve associated reports.
 - Delete events as their organizer.
 
@@ -209,8 +210,8 @@ The application uses four relational database tables.
 |---|---|
 | reported | Environmental issue submitted |
 | scheduled | Cleanup activity scheduled |
-| in_progress | Cleanup activity underway |
-| resolved | Environmental issue addressed |
+| in_progress | Reserved for a cleanup underway. The app does not set this automatically |
+| resolved | Organizer marked the issue resolved |
 
 ## 10. Installation and Setup
 
@@ -268,7 +269,10 @@ Never commit the actual `.env` file to GitHub.
 ### Database Initialization
 
 The SQLite database and required tables are automatically
-initialized when the backend starts.
+initialized when the backend starts. To upgrade an existing installation,
+stop the server and back up `server/database/cleansarajevo.db` first.
+Startup adds any missing priority and capacity columns without dropping tables.
+Existing reports default to Normal. Existing events stay uncapped until edited.
 
 An optional database seeding script is available for
 demonstration purposes.
@@ -344,10 +348,25 @@ per 15 minutes per client IP.
 | GET | /api/events | Retrieve events | No |
 | GET | /api/events/:id | Retrieve a specific event | No |
 | POST | /api/events | Create an event | Yes |
+| PUT | /api/events/:id | Update an upcoming event as its organizer | Yes |
 | POST | /api/events/:id/join | Join an event | Yes |
 | DELETE | /api/events/:id/leave | Leave an event | Yes |
 | PATCH | /api/events/:id/complete | Complete an owned event | Yes |
 | DELETE | /api/events/:id | Delete an owned event | Yes |
+
+Report requests accept a `priority` of `Low`, `Normal` (default) or `High`.
+For example, `GET /api/reports?priority=High` also accepts the existing filters.
+Reports with a linked cleanup can be edited by their author, but deletion returns 409.
+
+Event creation and editing use the same fields. Supply a positive integer
+`report_id`, `title`, `description`, `location`, a future `event_date` in UTC
+from `Date.toISOString()` and an integer `capacity` (2–100). Editing keeps the
+original report. Only capacity can change after a second person joins.
+Joining a full event returns 409. The browser shows times in its local timezone.
+
+Both forms require descriptions with at least three distinct words and
+10–2000 characters. Server validation cannot establish the truth of a submission.
+Treat the priority as the author's assessment. Direct hazardous waste to local services.
 
 ### Dashboard and Statistics
 
@@ -409,6 +428,13 @@ Manual testing covers:
 - Community statistics.
 - Responsive navigation.
 
+### Backend integration tests
+
+From the repository root, run `npm --prefix server test` after installation.
+The tests use real HTTP requests, a temporary server port and SQLite in memory.
+They exercise sessions, permissions, validation, conflicting signups and report status changes.
+The test database disappears after the run.
+
 ### Frontend Linting
 
 ```bash
@@ -443,7 +469,7 @@ Potential improvements include:
 - Email notifications.
 - Administrator moderation.
 - Persistent production session storage.
-- Automated integration testing.
+- Browser regression tests in continuous integration.
 - Deployment to a public hosting environment.
 - Integration with municipal environmental services.
 

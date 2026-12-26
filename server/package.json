@@ -2,9 +2,9 @@
   "name": "cleansarajevo-server",
   "version": "1.0.0",
   "description": "Community-driven environmental reporting and cleanup platform — CS412 Fall 2026",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test",
     "start": "node --env-file=.env server.js",
     "dev": "node --env-file=.env --watch server.js",
     "seed": "node database/seed.js"

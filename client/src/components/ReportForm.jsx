@@ -8,6 +8,7 @@ function ReportForm({ report, onSaved, onCancel }) {
     const [location, setLocation] = useState(report?.location ?? "");
     const [category, setCategory] = useState(report?.category ?? "");
 
+    const [priority, setPriority] = useState(report?.priority ?? "Normal");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
@@ -29,7 +30,8 @@ function ReportForm({ report, onSaved, onCancel }) {
             title,
             description,
             location,
-            category
+            category,
+            priority
         };
 
         try {
@@ -68,6 +70,7 @@ function ReportForm({ report, onSaved, onCancel }) {
                 <label htmlFor="report-description">Description</label>
                 <textarea
                     id="report-description"
+                    placeholder="What did you see? Use at least three different words."
                     value={description}
                     onChange={event => setDescription(event.target.value)}
                     minLength={10}
@@ -103,6 +106,17 @@ function ReportForm({ report, onSaved, onCancel }) {
                     <option value="Pollution">Pollution</option>
                     <option value="Public Spaces">Public Spaces</option>
                 </select>
+            </div>
+
+            <div>
+                <label htmlFor="report-priority">Priority according to the reporter</label>
+                <select id="report-priority" value={priority}
+                    onChange={event => setPriority(event.target.value)}>
+                    <option>Low</option>
+                    <option>Normal</option>
+                    <option>High</option>
+                </select>
+                <small>Choose High if waiting could make the problem worse. Report hazards directly to local services.</small>
             </div>
 
             {error && <p role="alert">{error}</p>}

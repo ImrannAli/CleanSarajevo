@@ -55,21 +55,21 @@ function CommunityStats() {
         {
             icon: "🤝",
             value: stats?.totalParticipations,
-            label: "Event Participations"
+            label: "Event Signups"
         }
     ];
 
     return (
         <section className="section">
             <div className="section-heading">
-                <span className="section-label">OUR IMPACT</span>
+                <span className="section-label">COMMUNITY ACTIVITY</span>
                 <h2>Our Community in Numbers</h2>
                 {error ? (
                     <p role="alert">{error}</p>
                 ) : (
                     <p role="status">
                         {loading ? "Loading community statistics..." :
-                            "See what our community has achieved together."}
+                            "Signups include organizers. Residents report issues and organizers mark them resolved."}
                     </p>
                 )}
             </div>

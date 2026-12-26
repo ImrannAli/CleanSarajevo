@@ -95,6 +95,10 @@ app.use((error, req, res, next) => {
     });
 });
 
-app.listen(PORT, "127.0.0.1", () => {
-    console.log(`Server running at http://localhost:${PORT}`);
-});
+if (require.main === module) {
+    app.listen(PORT, "127.0.0.1", () => {
+        console.log(`Server running at http://localhost:${PORT}`);
+    });
+}
+
+module.exports = app;

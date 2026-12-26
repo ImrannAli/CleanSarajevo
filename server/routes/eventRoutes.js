@@ -6,6 +6,7 @@ const {
     getEvents,
     getEventById,
     createEvent,
+    updateEvent,
     joinEvent,
     leaveEvent,
     completeEvent,
@@ -19,6 +20,8 @@ router.get("/", getEvents);
 router.get("/:id", getEventById);
 
 router.post("/", requireAuth, createEvent);
+
+router.put("/:id", requireAuth, updateEvent);
 
 router.post("/:id/join", requireAuth, joinEvent);
 

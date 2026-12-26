@@ -29,7 +29,7 @@ try {
         {
             title: "Illegal dumping in Ilidza",
             description: "Discarded furniture near a public area.",
-            location: "Ilidza",
+            location: "Ilidža",
             category: "Illegal dumping",
             status: "reported"
         },
@@ -38,7 +38,7 @@ try {
             description: "Litter around a public park.",
             location: "Novo Sarajevo",
             category: "Litter",
-            status: "scheduled"
+            status: "reported"
         },
         {
             title: "Neighbourhood cleanup completed",

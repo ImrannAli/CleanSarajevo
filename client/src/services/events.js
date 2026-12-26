@@ -8,6 +8,10 @@ export function createEvent(event) {
     return apiRequest("/api/events", "POST", event);
 }
 
+export function updateEvent(id, event) {
+    return apiRequest(`/api/events/${id}`, "PUT", event);
+}
+
 export function joinEvent(id) {
     return apiRequest(`/api/events/${id}/join`, "POST");
 }
