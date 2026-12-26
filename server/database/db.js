@@ -3,7 +3,8 @@ const { DatabaseSync } = require("node:sqlite");
 const path = require("path");
 const fs = require("fs");
 
-const dbPath = process.env.NODE_ENV === "test" ? ":memory:" : path.join(__dirname, "cleansarajevo.db");
+const temporary = process.env.NODE_ENV === "test" || process.env.CLEANSARAJEVO_DEMO === "1";
+const dbPath = temporary ? ":memory:" : path.join(__dirname, "cleansarajevo.db");
 
 const db = new DatabaseSync(dbPath);
 

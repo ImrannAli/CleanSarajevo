@@ -6,6 +6,28 @@ A community-driven environmental reporting and cleanup platform
 developed for CS412 Web Application Development at the
 International University of Sarajevo.
 
+## Local classroom demo
+
+For a rehearsal, run these commands from the repository root with Node.js 24 or 26
+and npm installed. No separate development servers or .env file are needed in this mode.
+
+```bash
+npm --prefix server ci
+npm --prefix client ci
+npm --prefix client run build
+npm --prefix server run demo
+```
+
+Express serves the compiled React app and the API on one available loopback port.
+The terminal displays a login URL and two temporary demo accounts. Open the same URL
+in a normal window and a private window. Sign in with a different account in each.
+Both accounts have the same permissions. The account that creates an event is its organizer.
+The names and reports are examples. No real credentials are needed.
+
+The demo uses SQLite in memory, a fresh session secret and the normal login checks.
+Control+C stops it and discards the practice data. Run the final command again to reset.
+For normal development with a persistent database, follow sections 10 and 11.
+
 ## 1. Project Information
 
 | Information | Details |

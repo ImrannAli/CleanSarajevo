@@ -1,9 +1,5 @@
 
-const db = require("./db");
-
-db.exec("BEGIN");
-
-try {
+function seedReports(db) {
     db.prepare(`
         INSERT INTO users (name, email, password_hash)
         VALUES (?, ?, ?)
@@ -71,14 +67,27 @@ try {
             report.title
         );
     }
-
-    db.exec("COMMIT");
-    console.log("Sample data inserted successfully");
-
-} catch (error) {
-    db.exec("ROLLBACK");
-    console.error(error);
-    process.exitCode = 1;
-} finally {
-    db.close();
 }
+
+function seed(db) {
+    db.exec("BEGIN");
+    try {
+        seedReports(db);
+        db.exec("COMMIT");
+    } catch (error) {
+        db.exec("ROLLBACK");
+        throw error;
+    }
+}
+
+if (require.main === module) {
+    const db = require("./db");
+    try {
+        seed(db);
+        console.log("Sample data inserted successfully");
+    } finally {
+        db.close();
+    }
+}
+
+module.exports = seed;

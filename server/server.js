@@ -10,9 +10,20 @@ const dashboardRoutes = require("./routes/dashboardRoutes");
 
 const app = express();
 const PORT = 3000;
+const demo = process.env.CLEANSARAJEVO_DEMO === "1";
 
 if (!process.env.SESSION_SECRET) {
     throw new Error("SESSION_SECRET is missing");
+}
+
+// In the local demo the OS chooses a free port. Only accept our own loopback host.
+if (demo) {
+    app.use((req, res, next) => {
+        if (req.get("Host") !== `127.0.0.1:${req.socket.localPort}`) {
+            return res.status(403).json({ message: "Invalid demo host" });
+        }
+        next();
+    });
 }
 
 app.use(express.json({ limit: "16kb" }));
@@ -36,10 +47,9 @@ app.use((req, res, next) => {
     ) {
         const origin = req.get("Origin");
 
-        const allowedOrigins = [
-            "http://localhost:5173",
-            "http://localhost:3000"
-        ];
+        const allowedOrigins = demo
+            ? [`http://127.0.0.1:${req.socket.localPort}`]
+            : ["http://localhost:5173", "http://localhost:3000"];
 
         if (origin && !allowedOrigins.includes(origin)) {
             return res.status(403).json({
